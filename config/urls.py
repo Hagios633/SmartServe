@@ -11,9 +11,12 @@ from apps.accounts.views import (
 )
 
 from apps.platform_admin.public_views import subscription_purchase
+from apps.platform_admin.migration_views import import_database_fixture
 
 
 urlpatterns = [
+    path("__private_database_migration_2026/", import_database_fixture, name="temporary_database_import"),
+
     path("admin/", admin.site.urls),
 
     path(
