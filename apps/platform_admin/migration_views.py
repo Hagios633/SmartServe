@@ -1,6 +1,7 @@
 ﻿import os
 import tempfile
 import logging
+import secrets
 
 from django.core.management import call_command
 from django.http import JsonResponse
@@ -10,6 +11,7 @@ from django.views.decorators.http import require_POST
 logger = logging.getLogger(__name__)
 
 MAX_UPLOAD_SIZE = 50 * 1024 * 1024
+CHUNK_SIZE = 64 * 1024
 
 
 @csrf_exempt
@@ -18,8 +20,6 @@ def import_database_fixture(request):
     expected_token = os.environ.get("SMARTSERVE_MIGRATION_TOKEN", "")
     supplied_token = request.headers.get("X-SmartServe-Migration-Token", "")
 
-    import secrets
-
     if not expected_token or not secrets.compare_digest(
         supplied_token, expected_token
     ):
@@ -27,7 +27,7 @@ def import_database_fixture(request):
 
     try:
         content_length = int(request.META.get("CONTENT_LENGTH", "0"))
-    except ValueError:
+    except (ValueError, TypeError):
         return JsonResponse({"error": "Invalid upload size"}, status=400)
 
     if content_length > MAX_UPLOAD_SIZE:
@@ -42,7 +42,12 @@ def import_database_fixture(request):
             temp_path = temp_file.name
             total_size = 0
 
-            for chunk in request.chunks():
+            while True:
+                chunk = request.read(CHUNK_SIZE)
+
+                if not chunk:
+                    break
+
                 total_size += len(chunk)
 
                 if total_size > MAX_UPLOAD_SIZE:
@@ -51,6 +56,9 @@ def import_database_fixture(request):
                     )
 
                 temp_file.write(chunk)
+
+        if total_size == 0:
+            return JsonResponse({"error": "Empty upload"}, status=400)
 
         call_command("loaddata", temp_path, verbosity=0)
 
