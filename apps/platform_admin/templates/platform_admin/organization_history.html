@@ -1,0 +1,44 @@
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Organization History | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Organization Activity History</h1>
+        <p class="subtitle">{{ organization.name }}</p>
+    </div>
+    <a href="{% url 'platform_admin:organizations' %}" class="btn btn-secondary">Back to Organizations</a>
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Previous Status</th>
+                    <th>New Status</th>
+                    <th>Reason</th>
+                    <th>Performed By</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in history %}
+                <tr>
+                    <td><span class="status {{ event.action }}">{{ event.get_action_display }}</span></td>
+                    <td>{{ event.status_before }}</td>
+                    <td>{{ event.status_after }}</td>
+                    <td>{{ event.reason }}</td>
+                    <td>{% if event.performed_by %}{{ event.performed_by.email }}{% else %}Unavailable{% endif %}</td>
+                    <td>{{ event.created_at|date:"d M Y, H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="empty">No organization activity has been recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

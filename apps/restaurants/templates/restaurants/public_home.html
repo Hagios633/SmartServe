@@ -1,0 +1,1871 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#103b38">
+
+    <title>SmartServe | Restaurant Management Made Smarter</title>
+
+    <meta name="description" content="SmartServe brings restaurant orders, menus, kitchen operations, QR ordering and multiple branches together in one platform.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark: #103b38;
+            --dark-2: #164c47;
+            --teal: #0f766e;
+            --green: #168653;
+            --ink: #183330;
+            --muted: #71817f;
+            --white: #ffffff;
+            --background: #f5f9f7;
+            --border: #e5ece9;
+            --soft-green: #e8f4ef;
+            --radius: 18px;
+            --shadow: 0 20px 55px rgba(16, 59, 56, .09);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        body {
+            margin: 0;
+            font-family: "DM Sans", sans-serif;
+            color: var(--ink);
+            background: var(--white);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        button, a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        .container {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, .94);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+        }
+
+        .nav-inner {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            flex-shrink: 0;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--dark);
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: var(--teal);
+            color: white;
+            font-size: 25px;
+            box-shadow: 0 7px 18px rgba(15, 118, 110, .2);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .nav-links a {
+            transition: color .2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--teal);
+        }
+
+        .button {
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 0 23px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 800;
+            transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+        }
+
+        .button-primary {
+            color: white;
+            background: var(--teal);
+            box-shadow: 0 8px 20px rgba(15, 118, 110, .16);
+        }
+
+        .button-primary:hover {
+            background: var(--dark);
+            box-shadow: 0 12px 25px rgba(16, 59, 56, .2);
+        }
+
+        .button-light {
+            color: var(--dark);
+            background: white;
+            border-color: var(--border);
+        }
+
+        .button-light:hover {
+            border-color: #b8d3cb;
+            background: #f8fbf9;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            color: var(--dark);
+            font-size: 21px;
+            cursor: pointer;
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 94px 0 100px;
+            background:
+                radial-gradient(circle at 82% 18%, rgba(15, 118, 110, .13), transparent 31%),
+                radial-gradient(circle at 5% 95%, rgba(22, 134, 83, .07), transparent 28%),
+                linear-gradient(135deg, #f0f8f4 0%, #ffffff 66%);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 390px;
+            height: 390px;
+            right: -190px;
+            bottom: -230px;
+            border: 1px solid rgba(15, 118, 110, .1);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 35px rgba(15, 118, 110, .025),
+                0 0 0 70px rgba(15, 118, 110, .02);
+        }
+
+        .hero-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            align-items: center;
+            gap: 65px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border: 1px solid #d6eae1;
+            border-radius: 30px;
+            background: #e8f4ee;
+            color: var(--teal);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+
+        .hero h1 {
+            max-width: 650px;
+            margin: 24px 0 20px;
+            color: var(--dark);
+            font-size: clamp(43px, 5.2vw, 67px);
+            line-height: 1.07;
+            letter-spacing: -3.2px;
+            font-weight: 800;
+        }
+
+        .hero h1 span {
+            color: var(--teal);
+        }
+
+        .hero-copy {
+            max-width: 555px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 31px;
+        }
+
+        .hero-note {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 24px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .hero-note span {
+            color: var(--green);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        /* HERO DASHBOARD PREVIEW */
+
+        .hero-visual {
+            position: relative;
+            min-height: 430px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dashboard-preview {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 475px;
+            padding: 23px;
+            border: 1px solid rgba(16, 59, 56, .09);
+            border-radius: 23px;
+            background: white;
+            box-shadow: 0 30px 80px rgba(16, 59, 56, .15);
+            transform: rotate(1deg);
+        }
+
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 19px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .preview-brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .preview-brand-mark {
+            width: 29px;
+            height: 29px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            color: white;
+            background: var(--teal);
+            font-size: 17px;
+        }
+
+        .preview-tag {
+            padding: 6px 10px;
+            border-radius: 20px;
+            color: var(--green);
+            background: #e8f5ed;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .preview-welcome {
+            margin: 19px 0 13px;
+        }
+
+        .preview-welcome small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .preview-welcome h3 {
+            margin: 3px 0 0;
+            color: var(--dark);
+            font-size: 19px;
+            letter-spacing: -.5px;
+        }
+
+        .preview-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 11px;
+            margin: 16px 0;
+        }
+
+        .preview-stat {
+            padding: 15px;
+            border: 1px solid #edf1ef;
+            border-radius: 13px;
+            background: #f8faf9;
+        }
+
+        .preview-stat small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .preview-stat strong {
+            display: block;
+            margin-top: 5px;
+            color: var(--dark);
+            font-size: 19px;
+        }
+
+        .preview-stat .stat-icon {
+            float: right;
+            color: var(--teal);
+            font-size: 17px;
+        }
+
+        .preview-orders {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .preview-orders-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .preview-orders-heading strong {
+            color: var(--dark);
+            font-size: 12px;
+        }
+
+        .preview-orders-heading span {
+            color: var(--teal);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .preview-order {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            border-top: 1px solid #edf1ef;
+            font-size: 11px;
+        }
+
+        .preview-order-name {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #435652;
+            font-weight: 600;
+        }
+
+        .preview-order-icon {
+            width: 25px;
+            height: 25px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: #e9f4ef;
+            color: var(--teal);
+            font-size: 12px;
+        }
+
+        .order-status {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .floating-card {
+            position: absolute;
+            z-index: 3;
+            right: -17px;
+            bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 13px 35px rgba(16, 59, 56, .12);
+        }
+
+        .floating-icon {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            color: var(--green);
+            background: #e8f5ed;
+            font-size: 18px;
+        }
+
+        .floating-card strong {
+            display: block;
+            color: var(--dark);
+            font-size: 11px;
+        }
+
+        .floating-card small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* TRUST STRIP */
+
+        .trust-strip {
+            padding: 23px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: white;
+        }
+
+        .trust-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 35px;
+        }
+
+        .trust-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--dark);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .trust-item span {
+            color: var(--teal);
+            font-size: 17px;
+        }
+
+        /* GENERAL SECTIONS */
+
+        .section {
+            padding: 88px 0;
+        }
+
+        .section-soft {
+            background: var(--background);
+        }
+
+        .section-heading {
+            max-width: 690px;
+            margin: 0 auto 48px;
+            text-align: center;
+        }
+
+        .section-heading h2 {
+            margin: 14px 0 12px;
+            color: var(--dark);
+            font-size: clamp(30px, 4vw, 43px);
+            line-height: 1.2;
+            letter-spacing: -1.7px;
+        }
+
+        .section-heading p {
+            max-width: 590px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        /* FOOD SHOWCASE */
+
+        .food-showcase {
+            background: white;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr;
+            grid-template-rows: 225px 225px;
+            gap: 17px;
+        }
+
+        .food-card {
+            position: relative;
+            min-width: 0;
+            overflow: hidden;
+            border-radius: 17px;
+            background: #eaf3ef;
+        }
+
+        .food-card:first-child {
+            grid-row: span 2;
+        }
+
+        .food-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .5s ease;
+        }
+
+        .food-card:hover img {
+            transform: scale(1.07);
+        }
+
+        .food-card::after {
+            content: "";
+            position: absolute;
+            inset: 30% 0 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, .72));
+            pointer-events: none;
+        }
+
+        .food-caption {
+            position: absolute;
+            z-index: 1;
+            right: 15px;
+            bottom: 17px;
+            left: 18px;
+            color: white;
+        }
+
+        .food-caption strong {
+            display: block;
+            font-size: 16px;
+        }
+
+        .food-caption span {
+            font-size: 11px;
+            opacity: .9;
+        }
+
+        .food-note {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 11px;
+            text-align: center;
+        }
+
+        /* FEATURES */
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 19px;
+        }
+
+        .feature-card {
+            padding: 27px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: white;
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #cfe3da;
+            box-shadow: var(--shadow);
+        }
+
+        .feature-icon {
+            width: 49px;
+            height: 49px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: var(--soft-green);
+            color: var(--teal);
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .feature-card h3 {
+            margin: 19px 0 8px;
+            color: var(--dark);
+            font-size: 17px;
+        }
+
+        .feature-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.85;
+        }
+
+        /* BENEFITS */
+
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 65px;
+        }
+
+        .benefit-visual {
+            position: relative;
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 23px;
+            background:
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,.14), transparent 35%),
+                linear-gradient(145deg, #164c47, #0c302d);
+        }
+
+        .benefit-visual-inner {
+            width: 82%;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 17px;
+            background: rgba(255,255,255,.09);
+            backdrop-filter: blur(10px);
+        }
+
+        .benefit-visual-inner small {
+            color: #b7d7cc;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .benefit-visual-inner h3 {
+            margin: 8px 0 23px;
+            color: white;
+            font-size: 25px;
+            line-height: 1.25;
+        }
+
+        .workflow-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 11px;
+            background: rgba(255,255,255,.08);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .workflow-line span {
+            width: 25px;
+            height: 25px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: rgba(255,255,255,.15);
+        }
+
+        .benefit-copy .eyebrow {
+            margin-bottom: 15px;
+        }
+
+        .benefit-copy h2 {
+            margin: 0 0 16px;
+            color: var(--dark);
+            font-size: clamp(30px, 4vw, 41px);
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+        }
+
+        .benefit-copy > p {
+            margin: 0 0 22px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .benefit-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            color: #425651;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .benefit-check {
+            flex-shrink: 0;
+            width: 21px;
+            height: 21px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #e6f4eb;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        /* HOW IT WORKS */
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .step {
+            position: relative;
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: white;
+        }
+
+        .step-number {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--soft-green);
+            color: var(--teal);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .step h3 {
+            margin: 17px 0 8px;
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .step p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.85;
+        }
+
+        /* CALL TO ACTION */
+
+        .cta-section {
+            padding: 30px 0 90px;
+        }
+
+        .cta {
+            position: relative;
+            overflow: hidden;
+            padding: 70px 30px;
+            border-radius: 25px;
+            background:
+                radial-gradient(circle at 90% 10%, rgba(255,255,255,.12), transparent 30%),
+                linear-gradient(120deg, #103b38, #0f766e);
+            color: white;
+            text-align: center;
+        }
+
+        .cta::before,
+        .cta::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+        }
+
+        .cta::before {
+            top: -150px;
+            left: -80px;
+        }
+
+        .cta::after {
+            right: -100px;
+            bottom: -160px;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .cta h2 {
+            margin: 0 0 14px;
+            font-size: clamp(30px, 4vw, 43px);
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+        }
+
+        .cta p {
+            max-width: 570px;
+            margin: 0 auto 26px;
+            color: #d1e5df;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .cta .button {
+            color: var(--dark);
+            background: white;
+        }
+
+        .cta .button:hover {
+            background: #eaf5ef;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            padding: 32px 0;
+            border-top: 1px solid var(--border);
+            background: white;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-brand-mark {
+            width: 29px;
+            height: 29px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--teal);
+            color: white;
+            font-size: 17px;
+        }
+
+        .footer-copy {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer-tagline {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 950px) {
+            .hero-grid {
+                gap: 35px;
+            }
+
+            .hero h1 {
+                font-size: 53px;
+            }
+
+            .nav-links {
+                gap: 18px;
+            }
+
+            .benefit-grid {
+                gap: 35px;
+            }
+
+            .food-grid {
+                grid-template-rows: 200px 200px;
+            }
+        }
+
+        @media (max-width: 780px) {
+            .hero {
+                padding: 70px 0;
+            }
+
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+
+            .hero-copy {
+                max-width: 620px;
+            }
+
+            .hero-visual {
+                min-height: 390px;
+            }
+
+            .dashboard-preview {
+                max-width: 520px;
+            }
+
+            .floating-card {
+                right: 0;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .benefit-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefit-visual {
+                min-height: 320px;
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .food-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: 230px 190px 190px;
+            }
+
+            .food-card:first-child {
+                grid-column: span 2;
+                grid-row: auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: min(100% - 30px, 1160px);
+            }
+
+            .nav-inner {
+                min-height: 68px;
+            }
+
+            .brand {
+                font-size: 20px;
+            }
+
+            .brand-mark {
+                width: 36px;
+                height: 36px;
+            }
+
+            .menu-toggle {
+                display: grid;
+                place-items: center;
+                margin-left: auto;
+            }
+
+            .nav-inner > .button {
+                min-height: 40px;
+                padding: 0 13px;
+                font-size: 11px;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 68px;
+                right: 0;
+                left: 0;
+                display: none;
+                align-items: stretch;
+                gap: 0;
+                padding: 10px 20px 17px;
+                border-bottom: 1px solid var(--border);
+                background: white;
+                box-shadow: 0 12px 20px rgba(16, 59, 56, .06);
+            }
+
+            .nav-links.open {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .nav-links a {
+                padding: 12px 5px;
+                border-bottom: 1px solid #f0f3f1;
+            }
+
+            .hero {
+                padding: 62px 0 60px;
+            }
+
+            .hero h1 {
+                margin-top: 20px;
+                font-size: clamp(40px, 11vw, 52px);
+                letter-spacing: -2px;
+            }
+
+            .hero-copy {
+                font-size: 14px;
+            }
+
+            .hero-actions {
+                gap: 10px;
+            }
+
+            .hero-actions .button {
+                flex: 1 1 auto;
+                padding: 0 14px;
+                font-size: 12px;
+            }
+
+            .hero-visual {
+                min-height: 350px;
+            }
+
+            .dashboard-preview {
+                padding: 16px;
+                border-radius: 18px;
+            }
+
+            .preview-stat {
+                padding: 12px;
+            }
+
+            .preview-stat strong {
+                font-size: 17px;
+            }
+
+            .floating-card {
+                right: -3px;
+                bottom: 0;
+                padding: 10px 12px;
+            }
+
+            .trust-inner {
+                gap: 17px 23px;
+            }
+
+            .trust-label {
+                width: 100%;
+                text-align: center;
+            }
+
+            .trust-item {
+                font-size: 10px;
+            }
+
+            .section {
+                padding: 65px 0;
+            }
+
+            .section-heading {
+                margin-bottom: 32px;
+            }
+
+            .section-heading h2 {
+                font-size: 31px;
+                letter-spacing: -1px;
+            }
+
+            .section-heading p {
+                font-size: 13px;
+            }
+
+            .food-grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 220px 155px 155px;
+                gap: 10px;
+            }
+
+            .food-card:first-child {
+                grid-column: span 2;
+            }
+
+            .food-caption {
+                left: 12px;
+                bottom: 12px;
+            }
+
+            .food-caption strong {
+                font-size: 13px;
+            }
+
+            .food-caption span {
+                font-size: 9px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .feature-card {
+                padding: 22px;
+            }
+
+            .benefit-visual {
+                min-height: 300px;
+            }
+
+            .benefit-visual-inner {
+                width: 88%;
+                padding: 19px;
+            }
+
+            .benefit-visual-inner h3 {
+                font-size: 22px;
+            }
+
+            .cta-section {
+                padding: 10px 0 65px;
+            }
+
+            .cta {
+                padding: 48px 20px;
+                border-radius: 19px;
+            }
+
+            .cta h2 {
+                font-size: 30px;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="container nav-inner">
+
+        <a class="brand" href="#home" aria-label="SmartServe homepage">
+            <span class="brand-mark">✦</span>
+            SmartServe
+        </a>
+
+        <nav class="nav-links" id="main-navigation">
+            <a href="#order-online">Order food</a>
+            <a href="#features">Features</a>
+            <a href="#food-showcase">Food showcase</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <button
+            class="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="main-navigation"
+        >
+            ☰
+        </button>
+
+        <!-- RESTAURANT OWNER / STAFF LOGIN -->
+        <a class="button button-primary" href="{% url 'login' %}">
+            Owner / Staff Login
+            <span aria-hidden="true">→</span>
+        </a>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="hero" id="home">
+        <div class="container hero-grid">
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Restaurant operations, simplified
+                </span>
+
+                <h1>
+                    Run your restaurant.
+                    <span>Smarter.</span>
+                </h1>
+
+                <p class="hero-copy">
+                    One connected platform for managing restaurant orders,
+                    menus, kitchen operations, branches and customer ordering.
+                    Spend less time juggling systems and more time running
+                    your restaurant.
+                </p>
+
+                <div class="hero-actions">
+
+                    <!-- RESTAURANT OWNER / STAFF LOGIN -->
+                    <a class="button button-primary" href="{% url 'login' %}">
+                        Restaurant Owner / Staff Login
+                        <span aria-hidden="true">→</span>
+                    </a>
+
+                    <a class="button button-light" href="#features">
+                        Discover SmartServe
+                    </a>
+
+                    <a class="button button-light" href="#how-it-works">
+                        See how it works
+                    </a>
+
+                </div>
+
+                <p class="hero-note">
+                    <span>✓</span>
+                    Built around the everyday needs of modern restaurants.
+                </p>
+
+            </div>
+
+            <div class="hero-visual">
+
+                <div class="dashboard-preview">
+
+                    <div class="preview-top">
+                        <div class="preview-brand">
+                            <span class="preview-brand-mark">✦</span>
+                            SmartServe
+                        </div>
+
+                        <span class="preview-tag">Connected workspace</span>
+                    </div>
+
+                    <div class="preview-welcome">
+                        <small>Restaurant workspace</small>
+                        <h3>Everything in one place.</h3>
+                    </div>
+
+                    <div class="preview-stats">
+
+                        <div class="preview-stat">
+                            <span class="stat-icon">▤</span>
+                            <small>Orders</small>
+                            <strong>Manage</strong>
+                        </div>
+
+                        <div class="preview-stat">
+                            <span class="stat-icon">◈</span>
+                            <small>Menu</small>
+                            <strong>Organize</strong>
+                        </div>
+
+                        <div class="preview-stat">
+                            <span class="stat-icon">▣</span>
+                            <small>Kitchen</small>
+                            <strong>Monitor</strong>
+                        </div>
+
+                        <div class="preview-stat">
+                            <span class="stat-icon">⌂</span>
+                            <small>Branches</small>
+                            <strong>Coordinate</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="preview-orders">
+
+                        <div class="preview-orders-heading">
+                            <strong>Connected order workflow</strong>
+                            <span>LIVE WORKFLOW</span>
+                        </div>
+
+                        <div class="preview-order">
+                            <span class="preview-order-name">
+                                <span class="preview-order-icon">↗</span>
+                                Customer ordering
+                            </span>
+                            <span class="order-status">Receive</span>
+                        </div>
+
+                        <div class="preview-order">
+                            <span class="preview-order-name">
+                                <span class="preview-order-icon">▤</span>
+                                Restaurant team
+                            </span>
+                            <span class="order-status">Process</span>
+                        </div>
+
+                        <div class="preview-order">
+                            <span class="preview-order-name">
+                                <span class="preview-order-icon">♨</span>
+                                Kitchen operations
+                            </span>
+                            <span class="order-status">Prepare</span>
+                        </div>
+
+                        <div class="preview-order">
+                            <span class="preview-order-name">
+                                <span class="preview-order-icon">✓</span>
+                                Order handover
+                            </span>
+                            <span class="order-status">Complete</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="floating-card">
+                    <span class="floating-icon">✓</span>
+                    <span>
+                        <strong>One connected system</strong>
+                        <small>From order to completion</small>
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PLATFORM HIGHLIGHTS -->
+
+    <section class="trust-strip">
+        <div class="container trust-inner">
+
+            <span class="trust-label">A connected restaurant platform for:</span>
+
+            <span class="trust-item">
+                <span>▤</span> Orders
+            </span>
+
+            <span class="trust-item">
+                <span>◈</span> Menus
+            </span>
+
+            <span class="trust-item">
+                <span>♨</span> Kitchen
+            </span>
+
+            <span class="trust-item">
+                <span>⌂</span> Branches
+            </span>
+
+            <span class="trust-item">
+                <span>▣</span> Customer ordering
+            </span>
+
+        </div>
+    </section>
+
+    <!-- FOOD SHOWCASE -->
+
+    <section class="section food-showcase" id="food-showcase">
+        <div class="container">
+
+            <div class="section-heading">
+                <span class="eyebrow">A better menu experience</span>
+
+                <h2>
+                    Make every dish
+                    <span style="color: var(--teal);">look irresistible.</span>
+                </h2>
+
+                <p>
+                    Give customers a more engaging way to explore restaurant
+                    menus. SmartServe supports menu photographs that help
+                    bring food listings to life.
+                </p>
+            </div>
+
+            <div class="food-grid">
+
+                <article class="food-card">
+                    <img
+                        src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=85"
+                        alt="Freshly prepared colourful restaurant meal"
+                        loading="lazy"
+                    >
+                    <div class="food-caption">
+                        <strong>Beautiful food presentation</strong>
+                        <span>Give every dish a visual identity.</span>
+                    </div>
+                </article>
+
+                <article class="food-card">
+                    <img
+                        src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=85"
+                        alt="Freshly prepared pizza"
+                        loading="lazy"
+                    >
+                    <div class="food-caption">
+                        <strong>Customer favourites</strong>
+                        <span>Make menu discovery easier.</span>
+                    </div>
+                </article>
+
+                <article class="food-card">
+                    <img
+                        src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=85"
+                        alt="Grilled restaurant food"
+                        loading="lazy"
+                    >
+                    <div class="food-caption">
+                        <strong>Meals worth discovering</strong>
+                        <span>Showcase food at its best.</span>
+                    </div>
+                </article>
+
+                <article class="food-card">
+                    <img
+                        src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=85"
+                        alt="Fresh healthy food bowl"
+                        loading="lazy"
+                    >
+                    <div class="food-caption">
+                        <strong>Fresh choices</strong>
+                        <span>Help customers browse visually.</span>
+                    </div>
+                </article>
+
+                <article class="food-card">
+                    <img
+                        src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=700&q=85"
+                        alt="Freshly prepared restaurant meal"
+                        loading="lazy"
+                    >
+                    <div class="food-caption">
+                        <strong>Everyday inspiration</strong>
+                        <span>Bring menus to life.</span>
+                    </div>
+                </article>
+
+            </div>
+
+            <p class="food-note">
+                Illustrative food photography. Restaurants manage and upload
+                their own menu photographs inside SmartServe.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+
+    <section class="section section-soft" id="features">
+        <div class="container">
+
+            <div class="section-heading">
+                <span class="eyebrow">One connected platform</span>
+
+                <h2>Everything working together.</h2>
+
+                <p>
+                    The tools your restaurant needs, brought together in one
+                    operational workspace.
+                </p>
+            </div>
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+                    <div class="feature-icon">▤</div>
+                    <h3>Point of Sale</h3>
+                    <p>
+                        Manage restaurant orders through a central POS
+                        workflow for your staff.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">◈</div>
+                    <h3>Menu Management</h3>
+                    <p>
+                        Organize menu categories, food items, drinks,
+                        package prices, modifiers and availability.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">▣</div>
+                    <h3>QR Code Ordering</h3>
+                    <p>
+                        Give customers access to branch-specific menus
+                        through unique restaurant QR codes.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">♨</div>
+                    <h3>Kitchen Display</h3>
+                    <p>
+                        Help kitchen staff monitor incoming orders and
+                        follow preparation progress.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">⌂</div>
+                    <h3>Multi-branch Management</h3>
+                    <p>
+                        Coordinate restaurant branches, assigned staff,
+                        menus and branch-specific operations.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">↗</div>
+                    <h3>Customer Ordering</h3>
+                    <p>
+                        Support takeaway, dine-in and delivery through
+                        connected restaurant order workflows.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">☏</div>
+                    <h3>WhatsApp Ordering</h3>
+                    <p>
+                        Provide a conversational ordering channel for
+                        customers using WhatsApp.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">✓</div>
+                    <h3>Order Notifications</h3>
+                    <p>
+                        Keep track of order lifecycle updates and
+                        important operational notifications.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">◎</div>
+                    <h3>Staff & Access Control</h3>
+                    <p>
+                        Organize restaurant teams with role-based access
+                        and controlled branch assignments.
+                    </p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY SMARTSERVE -->
+
+    <section class="section" id="about">
+        <div class="container benefit-grid">
+
+            <div class="benefit-visual">
+
+                <div class="benefit-visual-inner">
+                    <small>THE SMARTSERVE WORKFLOW</small>
+
+                    <h3>
+                        Your restaurant.
+                        Connected from end to end.
+                    </h3>
+
+                    <div class="workflow-line">
+                        <span>01</span>
+                        Customer places an order
+                    </div>
+
+                    <div class="workflow-line">
+                        <span>02</span>
+                        Restaurant receives the order
+                    </div>
+
+                    <div class="workflow-line">
+                        <span>03</span>
+                        Kitchen prepares the meal
+                    </div>
+
+                    <div class="workflow-line">
+                        <span>04</span>
+                        Order is handed over
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="benefit-copy">
+
+                <span class="eyebrow">Why SmartServe</span>
+
+                <h2>
+                    More control.
+                    Less operational confusion.
+                </h2>
+
+                <p>
+                    Restaurant operations involve many moving parts.
+                    SmartServe brings key workflows into one place so
+                    restaurant teams can coordinate their work more
+                    effectively.
+                </p>
+
+                <div class="benefit-list">
+
+                    <div class="benefit-item">
+                        <span class="benefit-check">✓</span>
+                        <span>Manage orders from connected ordering channels.</span>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-check">✓</span>
+                        <span>Keep menu items and prices organized.</span>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-check">✓</span>
+                        <span>Connect front-of-house ordering with kitchen operations.</span>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-check">✓</span>
+                        <span>Manage multiple branches from one workspace.</span>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-check">✓</span>
+                        <span>Give restaurant teams access according to their roles.</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+
+    <section class="section section-soft" id="how-it-works">
+        <div class="container">
+
+            <div class="section-heading">
+                <span class="eyebrow">A connected workflow</span>
+
+                <h2>From customer order to completion.</h2>
+
+                <p>
+                    SmartServe connects the customer ordering experience
+                    with the restaurant's internal operations.
+                </p>
+            </div>
+
+            <div class="steps-grid">
+
+                <article class="step">
+                    <span class="step-number">01</span>
+                    <h3>Customers place orders</h3>
+                    <p>
+                        Orders enter through supported channels such as
+                        the restaurant POS, QR menu and WhatsApp ordering.
+                    </p>
+                </article>
+
+                <article class="step">
+                    <span class="step-number">02</span>
+                    <h3>Staff and kitchen process them</h3>
+                    <p>
+                        Restaurant staff receive orders while kitchen
+                        teams follow the preparation workflow.
+                    </p>
+                </article>
+
+                <article class="step">
+                    <span class="step-number">03</span>
+                    <h3>Orders are completed</h3>
+                    <p>
+                        Teams manage order progress, handover and
+                        completion through the connected workflow.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+
+    <section class="cta-section">
+        <div class="container">
+
+            <div class="cta">
+                <div class="cta-content">
+
+                    <h2>
+                        Bring your restaurant operations together.
+                    </h2>
+
+                    <p>
+                        Manage your menus, orders, kitchen activities,
+                        customer ordering and branches through one
+                        connected restaurant platform.
+                    </p>
+
+                    <!-- RESTAURANT OWNER / STAFF LOGIN -->
+                    <a class="button" href="{% url 'login' %}">
+                        Restaurant Owner / Staff Login
+                        <span aria-hidden="true">→</span>
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+
+{% include "restaurants/partials/public_branch_orders.html" %}
+
+<footer class="footer">
+    <div class="container footer-inner">
+
+        <a class="footer-brand" href="#home">
+            <span class="footer-brand-mark">✦</span>
+            SmartServe
+        </a>
+
+        <span class="footer-copy">
+            © {% now "Y" %} SmartServe. All rights reserved.
+        </span>
+
+        <span class="footer-tagline">
+            Restaurant management, connected.
+        </span>
+
+    </div>
+</footer>
+
+<script>
+    (() => {
+        const toggle = document.getElementById("menu-toggle");
+        const navigation = document.getElementById("main-navigation");
+
+        if (!toggle || !navigation) {
+            return;
+        }
+
+        toggle.addEventListener("click", () => {
+            const isOpen = navigation.classList.toggle("open");
+
+            toggle.setAttribute("aria-expanded", String(isOpen));
+            toggle.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation menu" : "Open navigation menu"
+            );
+
+            toggle.textContent = isOpen ? "×" : "☰";
+        });
+
+        navigation.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+                navigation.classList.remove("open");
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.setAttribute("aria-label", "Open navigation menu");
+                toggle.textContent = "☰";
+            });
+        });
+    })();
+</script>
+
+</body>
+</html>

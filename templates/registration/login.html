@@ -1,0 +1,17 @@
+{% extends "smartserve/base.html" %}
+{% block page_title %}Sign in | SmartServe{% endblock %}
+{% block content %}
+<div style="max-width:480px;margin:48px auto;padding:32px;background:#FFFCF7;border:1px solid #e7dfd0;border-radius:18px;box-shadow:0 16px 40px rgba(43,33,29,.08);">
+  <p style="color:#B68A45;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px;">SmartServe</p>
+  <h1 style="font-family:'Playfair Display',serif;color:#183C32;margin:0 0 8px;">Welcome back</h1>
+  <p style="color:#6d665d;margin-bottom:24px;">Sign in to your restaurant workspace.</p>
+  {% if form.errors %}<div role="alert" style="padding:12px;background:#fff0eb;color:#A84F32;border-radius:8px;margin-bottom:16px;">Your email or password was not accepted. Please try again.</div>{% endif %}
+  <form method="post">{% csrf_token %}{{ form.non_field_errors }}
+    <p><label for="id_username">Email address</label>{{ form.username }}</p>
+    <p><label for="id_password">Password</label>{{ form.password }}</p>
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button type="submit" style="width:100%;padding:13px;border:0;border-radius:9px;background:#183C32;color:#FFFCF7;font-weight:700;cursor:pointer;">Sign in</button>
+  </form>
+  <p style="margin-top:18px;"><a href="{% url 'password_reset' %}" style="color:#183C32;">Forgot your password?</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "platform_admin/base.html" %}
+
+{% block title %}{{ page_title }} | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p class="subtitle">
+            {{ subscription.organization.name }} · {{ subscription.plan.name }}
+        </p>
+    </div>
+    <a href="{% url 'platform_admin:subscriptions' %}" class="btn btn-secondary">
+        Back to Subscriptions
+    </a>
+</div>
+
+<div class="panel" style="max-width:820px;">
+    <div style="background:#F5F0E6;border:1px solid #E8E0D3;border-radius:10px;padding:16px;margin-bottom:22px;">
+        <strong style="color:#183C32;">Renewal and payment protection</strong>
+        <p class="subtitle" style="margin:8px 0 0;line-height:1.7;">
+            Use this form to change the subscription plan or billing cycle.
+            To renew a paid period, use Record Payment and verify the payment.
+            This edit form does not change the subscription status or paid period dates,
+            and does not mark any payment as verified.
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group" style="margin-bottom:18px;">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="subtitle">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}
+                    <small style="color:#A84F32;display:block;">{{ error }}</small>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+                <p style="color:#A84F32;">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+            <button type="submit" class="btn">Save Changes</button>
+            <a href="{% url 'platform_admin:subscriptions' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

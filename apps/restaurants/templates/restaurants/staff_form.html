@@ -1,0 +1,39 @@
+
+{% extends "restaurants/base.html" %}
+
+{% block title %}Assign staff | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Assign staff</h1>
+        <div class="muted">{{ organization.name }}</div>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'restaurants:staff_list' organization.id %}">Back to staff</a>
+</div>
+
+<div class="card">
+    <p class="muted">
+        Enter the email address of an existing SmartServe user, then select
+        their branch and role. This does not create a new account.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <p>
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </p>
+        {% endfor %}
+
+        <div class="actions">
+            <button class="btn" type="submit">Assign staff member</button>
+            <a class="btn btn-secondary" href="{% url 'restaurants:staff_list' organization.id %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

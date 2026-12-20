@@ -1,0 +1,10 @@
+{% extends "platform_admin/base.html" %}
+{% block title %}Edit Payment | SmartServe{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Edit Payment</h1><p class="subtitle">Correct payment details and verification. Every saved change requires a reason and is audited.</p></div><a href="{% url 'platform_admin:payments' %}" class="btn btn-secondary">Back to Payments</a></div>
+<div class="panel" style="max-width:850px;padding:24px;">
+<div style="margin-bottom:18px;padding:14px;background:#f7f8f7;border-radius:8px;"><strong>Original recorded:</strong> {{ payment.created_at|date:"d M Y H:i" }}<br><strong>Customer email:</strong> {% if payment.customer_email_sent_at %}Sent {{ payment.customer_email_sent_at|date:"d M Y H:i" }}{% elif payment.status == "VERIFIED" %}Pending retry{% else %}Not applicable{% endif %}<br><small>Recorded timestamp, email-delivery history and Paystack gateway evidence are system-managed and cannot be edited here.</small></div>
+<form method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}<div class="form-group" style="margin-bottom:16px;"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}</div>{% endfor %}
+<div style="display:flex;gap:10px;margin-top:22px;"><button type="submit" class="btn">Save Changes</button><a href="{% url 'platform_admin:payments' %}" class="btn btn-secondary">Cancel</a></div></form></div>
+{% endblock %}

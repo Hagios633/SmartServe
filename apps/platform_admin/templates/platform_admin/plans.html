@@ -1,0 +1,72 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Subscription Plans | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Subscription Plans</h1>
+        <p class="subtitle">Manage SmartServe packages and country-specific prices.</p>
+    </div>
+    <a href="{% url 'platform_admin:plan_create' %}" class="btn">+ Create Plan</a>
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plan</th>
+                    <th>Ghana Pricing</th>
+                    <th>Nigeria Pricing</th>
+                    <th>Trial</th>
+                    <th>Branches</th>
+                    <th>Staff</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in plans %}
+                    <tr>
+                        <td>
+                            <strong>{{ plan.name }}</strong><br>
+                            <span style="color:var(--muted)">{{ plan.code }}</span>
+                        </td>
+                        <td>
+                            {% for price in plan.prices.all %}
+                                {% if price.currency == "GHS" %}
+                                    <div class="price-chip">Monthly: {{ price.monthly_price|floatformat:2 }} GHC</div>
+                                    <div class="price-chip">Annual: {{ price.annual_price|floatformat:2 }} GHC</div>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% for price in plan.prices.all %}
+                                {% if price.currency == "NGN" %}
+                                    <div class="price-chip">Monthly: {{ price.monthly_price|floatformat:2 }} NGN</div>
+                                    <div class="price-chip">Annual: {{ price.annual_price|floatformat:2 }} NGN</div>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>{{ plan.trial_days }} days</td>
+                        <td>{% if plan.max_branches == None %}Unlimited{% else %}{{ plan.max_branches }}{% endif %}</td>
+                        <td>{% if plan.max_staff == None %}Unlimited{% else %}{{ plan.max_staff }}{% endif %}</td>
+                        <td>
+                            {% if plan.is_active %}
+                                <span class="status ACTIVE">Active</span>
+                            {% else %}
+                                <span class="status SUSPENDED">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td><a class="btn btn-secondary" href="{% url 'platform_admin:plan_edit' plan.id %}">Edit</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8" class="empty">No subscription plans created yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

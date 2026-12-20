@@ -1,0 +1,318 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Organizations | SmartServe{% endblock %}
+
+{% block content %}
+
+<style>
+    .organization-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .organization-table th:last-child,
+    .organization-table td:last-child {
+        width: 190px;
+        min-width: 190px;
+        vertical-align: top;
+        padding: 14px 12px;
+    }
+
+    .organization-table td {
+        vertical-align: middle;
+    }
+
+    .organization-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        width: 160px;
+        min-width: 160px;
+    }
+
+    .organization-actions .action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .organization-actions .action-btn:hover {
+        opacity: 0.88;
+    }
+
+    .organization-actions .action-delete {
+        color: #A84F32;
+        background: #FFF7F3;
+        border: 1px solid #A84F32;
+    }
+
+    .organization-actions .action-delete:hover {
+        color: #FFFFFF;
+        background: #A84F32;
+    }
+
+    @media (max-width: 768px) {
+        .organization-actions {
+            width: 150px;
+            min-width: 150px;
+        }
+    }
+</style>
+
+<div class="page-heading">
+    <div>
+        <h1>
+            {% if show_archived %}
+                Archived Organizations
+            {% else %}
+                Organizations
+            {% endif %}
+        </h1>
+
+        <p class="subtitle">
+            {% if show_archived %}
+                Archived restaurants are hidden from normal management.
+                Their records remain preserved.
+            {% else %}
+                Manage registered restaurants, operational access
+                and archived organizations.
+            {% endif %}
+        </p>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        {% if show_archived %}
+
+            <a
+                href="{% url 'platform_admin:organizations' %}"
+                class="btn btn-secondary"
+            >
+                Active Organizations
+            </a>
+
+        {% else %}
+
+            <a
+                href="{% url 'platform_admin:organizations' %}?show_archived=1"
+                class="btn btn-secondary"
+            >
+                View Archived
+            </a>
+
+            <a
+                href="{% url 'platform_admin:organization_create' %}"
+                class="btn"
+            >
+                + Add Organization
+            </a>
+
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel">
+    <form method="get" class="search-form">
+
+        {% if show_archived %}
+            <input
+                type="hidden"
+                name="show_archived"
+                value="1"
+            >
+        {% endif %}
+
+        <input
+            type="search"
+            name="q"
+            value="{{ search }}"
+            placeholder="Search organizations..."
+        >
+
+        <button type="submit" class="btn">
+            Search
+        </button>
+
+    </form>
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+
+        <table class="organization-table">
+
+            <thead>
+                <tr>
+                    <th>Organization</th>
+                    <th>Business Name</th>
+                    <th>Email</th>
+                    <th>Country</th>
+                    <th>Currency</th>
+                    <th>Operational Status</th>
+                    <th>Date Registered</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for organization in organizations %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ organization.name }}</strong>
+
+                            {% if organization.is_archived %}
+                                <div style="margin-top:6px;">
+                                    <span class="status ARCHIVED">
+                                        Archived
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ organization.business_name|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ organization.email|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ organization.country_code }}
+                        </td>
+
+                        <td>
+                            {{ organization.currency }}
+                        </td>
+
+                        <td>
+                            <span class="status {{ organization.status }}">
+                                {{ organization.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ organization.created_at|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            <div class="organization-actions">
+
+                                <!-- Edit Organization -->
+                                <a
+                                    class="btn btn-secondary action-btn"
+                                    href="{% url 'platform_admin:organization_edit' organization.pk %}"
+                                >
+                                    Edit Details
+                                </a>
+
+                                <!-- Suspend / Reactivate -->
+                                {% if not show_archived %}
+
+                                    {% if organization.status == "SUSPENDED" %}
+
+                                        <a
+                                            class="btn action-btn"
+                                            href="{% url 'platform_admin:organization_status_change' organization.pk 'reactivate' %}"
+                                        >
+                                            Reactivate
+                                        </a>
+
+                                    {% elif organization.status != "CANCELLED" %}
+
+                                        <a
+                                            class="btn btn-secondary action-btn"
+                                            href="{% url 'platform_admin:organization_status_change' organization.pk 'suspend' %}"
+                                        >
+                                            Suspend
+                                        </a>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                                <!-- Organization History -->
+                                <a
+                                    class="btn btn-secondary action-btn"
+                                    href="{% url 'platform_admin:organization_status_history' organization.pk %}"
+                                >
+                                    History
+                                </a>
+
+                                <!-- Archive / Restore -->
+                                {% if show_archived %}
+
+                                    <a
+                                        class="btn action-btn"
+                                        href="{% url 'platform_admin:organization_archive_change' organization.pk 'restore' %}"
+                                    >
+                                        Restore
+                                    </a>
+
+                                {% else %}
+
+                                    <a
+                                        class="btn btn-secondary action-btn"
+                                        href="{% url 'platform_admin:organization_archive_change' organization.pk 'archive' %}"
+                                    >
+                                        Archive
+                                    </a>
+
+                                    <!-- Approved Existing Organization Reset -->
+                                    {% if organization.pk == 2 or organization.pk == 3 or organization.pk == 4 %}
+
+                                        <a
+                                            class="btn action-btn action-delete"
+                                            href="{% url 'platform_admin:organization_permanent_delete' organization.pk %}"
+                                        >
+                                            Delete Test Data
+                                        </a>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="empty">
+
+                            {% if show_archived %}
+                                No archived organizations found.
+                            {% else %}
+                                No organizations found.
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

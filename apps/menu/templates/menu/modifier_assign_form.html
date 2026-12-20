@@ -1,0 +1,53 @@
+{% extends "menu/base.html" %}
+
+{% block title %}Assign Modifier Group{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Assign Modifier Group</h1>
+        <p>Choose which menu items can use this modifier group.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title">{{ group.name }}</h2>
+
+    <p style="color:var(--muted);">
+        {% if group.pricing_type == "FIXED_PRICE" %}
+            Fixed package pricing
+        {% else %}
+            Add-on pricing
+        {% endif %}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group" style="margin-bottom:20px;">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small style="display:block;color:var(--muted);margin-top:6px;">
+                        {{ field.help_text }}
+                    </small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <p class="error-text">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        {% for error in form.non_field_errors %}
+            <p class="error-text">{{ error }}</p>
+        {% endfor %}
+
+        <div class="actions">
+            <button type="submit" class="btn">Save Assignments</button>
+            <a class="btn btn-secondary"
+               href="{% url 'menu:modifier_list' organization.pk %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

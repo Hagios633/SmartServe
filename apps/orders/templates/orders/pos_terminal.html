@@ -1,0 +1,1107 @@
+{% extends "restaurants/base.html" %}
+
+{% block title %}Point of Sale{% endblock %}
+
+{% block content %}
+<style>
+    .pos-page {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 370px;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .pos-panel {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .pos-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .pos-heading h2 {
+        margin: 0;
+        font-size: 17px;
+    }
+
+    .pos-muted {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .pos-branch {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .pos-branch select {
+        max-width: 310px;
+    }
+
+    .pos-menu-groups {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .pos-menu-group {
+        border: 1px solid #dce8e5;
+        border-radius: 10px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .pos-menu-group summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 17px;
+        background: #f0f8f6;
+        color: #115e59;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .pos-menu-group summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .pos-menu-group summary:hover {
+        background: #e5f3ef;
+    }
+
+    .pos-menu-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 6px;
+        background: #d9eee8;
+        color: #0f766e;
+        font-size: 18px;
+        line-height: 1;
+        transition: transform .2s ease;
+    }
+
+    .pos-menu-group[open] .pos-menu-arrow {
+        transform: rotate(45deg);
+    }
+
+    .pos-menu-group > .product-grid {
+        padding: 14px;
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .product-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+        min-height: 145px;
+        padding: 15px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+        transition: .2s;
+    }
+
+    .product-card:hover {
+        border-color: #0f766e;
+        box-shadow: 0 5px 15px rgba(15,118,110,.08);
+    }
+
+    .product-name {
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .product-category {
+        color: #64748b;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .product-price {
+        margin: 13px 0;
+        color: #0f766e;
+        font-weight: 800;
+        font-size: 16px;
+    }
+
+    .modifier-fields {
+        margin: 8px 0 12px;
+        padding-top: 10px;
+        border-top: 1px solid #edf0f2;
+    }
+
+    .modifier-group {
+        margin-bottom: 11px;
+    }
+
+    .modifier-group label,
+    .product-instructions-label {
+        display: block;
+        margin-bottom: 5px;
+        color: #334155;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .modifier-group select {
+        width: 100%;
+        min-height: 65px;
+        padding: 6px;
+        border: 1px solid #dce5e3;
+        border-radius: 7px;
+        font-size: 11px;
+        background: #fff;
+    }
+
+    .modifier-hint {
+        margin-top: 4px;
+        color: #64748b;
+        font-size: 10px;
+    }
+
+    .product-instructions {
+        width: 100%;
+        min-height: 55px;
+        padding: 8px;
+        border: 1px solid #dce5e3;
+        border-radius: 7px;
+        resize: vertical;
+        font: inherit;
+        font-size: 11px;
+    }
+
+    .add-product {
+        width: 100%;
+        border: 0;
+        border-radius: 7px;
+        background: #e6f4f1;
+        color: #0f766e;
+        padding: 9px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .add-product:hover {
+        background: #0f766e;
+        color: white;
+    }
+
+    .cart-panel {
+        position: sticky;
+        top: 18px;
+    }
+
+    .cart-empty {
+        padding: 35px 12px;
+        text-align: center;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        padding: 13px 0;
+        border-bottom: 1px solid #edf0f2;
+    }
+
+    .cart-item-name {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .cart-item-details {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .cart-item-price {
+        color: #64748b;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .quantity-control button {
+        width: 25px;
+        height: 25px;
+        border: 1px solid #dce5e3;
+        border-radius: 6px;
+        background: white;
+        cursor: pointer;
+        font-weight: 700;
+    }
+
+    .quantity-control span {
+        min-width: 18px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .remove-item {
+        border: 0;
+        background: none;
+        color: #b91c1c;
+        font-size: 11px;
+        cursor: pointer;
+        margin-top: 7px;
+    }
+
+    .cart-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 18px;
+        padding-top: 15px;
+        border-top: 1px solid #e2e8f0;
+        font-weight: 800;
+    }
+
+    .cart-total strong {
+        color: #0f766e;
+        font-size: 21px;
+    }
+
+    .checkout-fields {
+        margin-top: 20px;
+        padding-top: 17px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .checkout-fields label {
+        display: block;
+        margin: 12px 0 6px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .checkout-fields input,
+    .checkout-fields select,
+    .checkout-fields textarea {
+        width: 100%;
+    }
+
+    .checkout-button {
+        width: 100%;
+        margin-top: 18px;
+        min-height: 45px;
+        border: 0;
+        border-radius: 8px;
+        background: #0f766e;
+        color: white;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .checkout-button:hover {
+        background: #115e59;
+    }
+
+    .checkout-button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .recent-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .recent-table th,
+    .recent-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #edf0f2;
+        font-size: 12px;
+    }
+
+    .recent-table th {
+        color: #64748b;
+        font-size: 10px;
+        text-transform: uppercase;
+    }
+
+    @media(max-width: 1050px) {
+        .pos-page {
+            grid-template-columns: minmax(0, 1fr) 330px;
+        }
+
+        .product-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 760px) {
+        .pos-page {
+            grid-template-columns: 1fr;
+        }
+
+        .cart-panel {
+            position: static;
+        }
+
+        .product-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .pos-branch {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @media(max-width: 420px) {
+        .product-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .product-card {
+            padding: 11px;
+        }
+    }
+</style>
+
+<div class="page-heading">
+    <div>
+        <h1>Point of Sale</h1>
+        <p>Process customer orders and cash payments.</p>
+    </div>
+
+    <a class="btn btn-secondary" href="{% url 'orders:completed_orders' organization.pk %}">
+        Completed orders
+    </a>
+</div>
+
+<div class="pos-panel">
+    <div class="pos-heading">
+        <div>
+            <h2>Sales branch</h2>
+            <div class="pos-muted">
+                Select the branch where this sale is taking place.
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="pos-branch">
+        <select name="branch" onchange="this.form.submit()">
+            <option value="">Select branch</option>
+
+            {% for branch in branches %}
+                <option
+                    value="{{ branch.pk }}"
+                    {% if selected_branch.pk == branch.pk %}selected{% endif %}
+                >
+                    {{ branch.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        {% if selected_branch %}
+            <span class="badge badge-active">
+                {{ selected_branch.name }}
+            </span>
+        {% endif %}
+    </form>
+</div>
+
+{% if selected_branch %}
+    <div class="pos-page">
+        <section>
+            <div class="pos-panel">
+                <div class="pos-heading">
+                    <div>
+                        <h2>Available products</h2>
+                        <div class="pos-muted">
+                            Products and prices for {{ selected_branch.name }}.
+                        </div>
+                    </div>
+
+                    <span class="badge">{{ menu_items|length }} products</span>
+                </div>
+
+                {% if menu_items %}
+                    <div class="pos-menu-groups">
+
+                        <details class="pos-menu-group">
+                            <summary>
+                                <span>Ghanaian Food</span>
+                                <span class="pos-menu-arrow">+</span>
+                            </summary>
+
+                            <div class="product-grid">
+                                {% for item in menu_items %}
+                                    {% if item.pos_group == "GHANAIAN" %}
+                                        {% include "orders/partials/pos_product_card.html" %}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </details>
+
+                        <details class="pos-menu-group">
+                            <summary>
+                                <span>Nigerian Food</span>
+                                <span class="pos-menu-arrow">+</span>
+                            </summary>
+
+                            <div class="product-grid">
+                                {% for item in menu_items %}
+                                    {% if item.pos_group == "NIGERIAN" %}
+                                        {% include "orders/partials/pos_product_card.html" %}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </details>
+
+                        <details class="pos-menu-group">
+                            <summary>
+                                <span>Drinks</span>
+                                <span class="pos-menu-arrow">+</span>
+                            </summary>
+
+                            <div class="product-grid">
+                                {% for item in menu_items %}
+                                    {% if item.pos_group == "DRINKS" %}
+                                        {% include "orders/partials/pos_product_card.html" %}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </details>
+
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <h3>No available products</h3>
+                        <p>There are no active products available at this branch.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="pos-panel">
+                <div class="pos-heading">
+                    <div>
+                        <h2>Recent POS sales</h2>
+                        <div class="pos-muted">
+                            Latest transactions in your accessible branches.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="recent-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Branch</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in recent_orders %}
+                                <tr>
+                                    <td>
+                                        <a
+                                            href="{% url 'orders:pos_receipt' organization.pk order.pk %}"
+                                            style="color:#0f766e;font-weight:700;"
+                                        >
+                                            #{{ order.pk }}
+                                        </a>
+                                    </td>
+
+                                    <td>{{ order.branch.name }}</td>
+                                    <td>GHC {{ order.total_amount|floatformat:2 }}</td>
+                                    <td>{{ order.get_payment_status_display }}</td>
+                                    <td>{{ order.created_at|date:"d M, H:i" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5">No POS sales yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <aside class="pos-panel cart-panel">
+            <div class="pos-heading">
+                <div>
+                    <h2>Current sale</h2>
+                    <div class="pos-muted">Review items before checkout.</div>
+                </div>
+
+                <span class="badge" id="cart-count">0 items</span>
+            </div>
+
+            <div id="cart-items">
+                <div class="cart-empty">
+                    Your cart is empty. Add products to begin.
+                </div>
+            </div>
+
+            <div class="cart-total">
+                <span>Total</span>
+                <strong id="cart-total">GHC 0.00</strong>
+            </div>
+
+            <form
+                method="post"
+                action="{% url 'orders:pos_checkout' organization.pk %}"
+                id="checkout-form"
+                class="checkout-fields"
+            >
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="branch"
+                    value="{{ selected_branch.pk }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="idempotency_key"
+                    value="{{ checkout_idempotency_key }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="cart_items"
+                    id="cart-items-input"
+                >
+
+                <label for="order_type">Order type</label>
+                <select name="order_type" id="order_type">
+                    <option value="TAKEAWAY">Takeaway</option>
+                    <option value="DINE_IN">Dine in</option>
+                    <option value="DELIVERY">Delivery</option>
+                </select>
+
+                <div id="table-field" style="display:none;">
+                    <label for="table_number">Table number</label>
+                    <input
+                        type="text"
+                        name="table_number"
+                        id="table_number"
+                        maxlength="30"
+                        placeholder="e.g. Table 4"
+                    >
+                </div>
+
+                <div id="delivery-fields" style="display:none;">
+                    <label for="delivery_address">Delivery address</label>
+                    <textarea
+                        name="delivery_address"
+                        id="delivery_address"
+                        rows="2"
+                        maxlength="4000"
+                        placeholder="Enter the customer's complete delivery address"
+                    ></textarea>
+
+                    <label for="delivery_notes">Delivery instructions (optional)</label>
+                    <textarea
+                        name="delivery_notes"
+                        id="delivery_notes"
+                        rows="2"
+                        maxlength="4000"
+                        placeholder="Landmark, directions, or delivery instructions"
+                    ></textarea>
+
+                    <div class="pos-muted">
+                        The food payment is collected by SmartServe. The customer pays the delivery company's fee on arrival; that fee is not included in this sale.
+                    </div>
+                </div>
+
+                <label for="customer_name">Customer name (optional)</label>
+                <input
+                    type="text"
+                    name="customer_name"
+                    id="customer_name"
+                    maxlength="150"
+                    placeholder="Customer name"
+                >
+
+                <label for="customer_phone">Customer phone (optional)</label>
+                <input
+                    type="text"
+                    name="customer_phone"
+                    id="customer_phone"
+                    maxlength="30"
+                    placeholder="e.g. 0240000000"
+                >
+
+                <label for="notes">Order notes (optional)</label>
+                <textarea
+                    name="notes"
+                    id="notes"
+                    rows="2"
+                    placeholder="Order notes"
+                ></textarea>
+
+                <button
+                    type="submit"
+                    class="checkout-button"
+                    id="checkout-button"
+                    disabled
+                >
+                    Complete cash sale
+                </button>
+
+                <div class="pos-muted" style="text-align:center;margin-top:10px;">
+                    Cash payment will be recorded against this order.
+                </div>
+            </form>
+        </aside>
+    </div>
+{% else %}
+    <div class="pos-panel empty-state">
+        <h3>Select a branch to open the POS</h3>
+        <p>Only branches assigned to your account are available.</p>
+    </div>
+{% endif %}
+
+<script>
+    const cart = {};
+
+    function money(value) {
+        return Number(value).toFixed(2);
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function addToCart(button) {
+        const card = button.closest(".product-card");
+        const itemId = Number(button.dataset.id);
+        const itemName = button.dataset.name;
+
+        const isDrink = button.dataset.isDrink === "true";
+        const selectedPackage = card.querySelector(".package-choice:checked");
+
+        let packageSize = "";
+        let packagePrice = Number(button.dataset.price);
+
+        if (!isDrink) {
+            if (!selectedPackage) {
+                alert("Please choose Single, Medium or Family before adding this product.");
+                card.querySelector(".package-choice")?.focus();
+                return;
+            }
+
+            packageSize = selectedPackage.value;
+            packagePrice = Number(selectedPackage.dataset.price);
+
+            if (
+                !["SINGLE", "MEDIUM", "FAMILY"].includes(packageSize) ||
+                !Number.isFinite(packagePrice) ||
+                packagePrice < 0
+            ) {
+                alert("The selected package price is invalid. Please refresh the POS.");
+                return;
+            }
+        } else if (!Number.isFinite(packagePrice) || packagePrice <= 0) {
+            alert("This drink has not been assigned a selling price.");
+            return;
+        }
+
+        const packageLabels = {
+            SINGLE: "Single",
+            MEDIUM: "Medium",
+            FAMILY: "Family"
+        };
+
+        const modifierIds = [];
+        const modifierNames = [];
+        let modifierTotal = 0;
+        let unitPrice = packagePrice;
+
+        const modifierSelects = card.querySelectorAll(".product-modifier");
+
+        for (const select of modifierSelects) {
+            const selectedOptions = Array.from(
+                select.selectedOptions
+            ).filter(option => option.value !== "");
+
+            const minimum = Number(select.dataset.min);
+            const maximum = Number(select.dataset.max);
+            const pricingType = select.dataset.pricingType;
+
+            if (
+                selectedOptions.length < minimum ||
+                selectedOptions.length > maximum
+            ) {
+                alert(
+                    "Please select between " + minimum + " and " + maximum +
+                    " option(s) for " + select.dataset.groupName + "."
+                );
+                select.focus();
+                return;
+            }
+
+            if (pricingType === "FIXED_PRICE" && selectedOptions.length !== 1) {
+                alert("Please choose one option for " + select.dataset.groupName + ".");
+                select.focus();
+                return;
+            }
+
+            for (const option of selectedOptions) {
+                const optionPrice = Number(option.dataset.price);
+
+                if (!Number.isFinite(optionPrice) || optionPrice < 0) {
+                    alert("An option has an invalid price. Please refresh the POS.");
+                    return;
+                }
+
+                modifierIds.push(Number(option.value));
+                modifierNames.push(option.dataset.name);
+
+                if (pricingType === "FIXED_PRICE") {
+                    unitPrice = optionPrice;
+                } else {
+                    modifierTotal += optionPrice;
+                }
+            }
+        }
+
+        const instructions = card.querySelector(
+            ".product-instructions"
+        ).value.trim();
+
+        if (instructions.length > 2000) {
+            alert("Item instructions cannot exceed 2,000 characters.");
+            return;
+        }
+
+        modifierIds.sort((a, b) => a - b);
+
+        const cartKey = JSON.stringify({
+            item: itemId,
+            package_size: packageSize,
+            modifiers: modifierIds,
+            instructions: instructions
+        });
+
+        if (!cart[cartKey]) {
+            cart[cartKey] = {
+                menu_item_id: itemId,
+                name: itemName,
+                package_size: packageSize,
+                package_label: isDrink ? "" : packageLabels[packageSize],
+                is_drink: isDrink,
+                price: unitPrice,
+                quantity: 1,
+                modifier_option_ids: modifierIds,
+                modifier_names: modifierNames,
+                modifier_total: modifierTotal,
+                special_instructions: instructions
+            };
+        } else {
+            cart[cartKey].quantity += 1;
+        }
+
+        renderCart();
+    }
+
+    function changeQuantity(key, amount) {
+        if (!cart[key]) return;
+
+        cart[key].quantity += amount;
+
+        if (cart[key].quantity <= 0) {
+            delete cart[key];
+        }
+
+        renderCart();
+    }
+
+    function removeFromCart(key) {
+        delete cart[key];
+        renderCart();
+    }
+
+    function renderCart() {
+        const container = document.getElementById("cart-items");
+        const totalElement = document.getElementById("cart-total");
+        const countElement = document.getElementById("cart-count");
+        const checkoutButton = document.getElementById("checkout-button");
+        const hiddenInput = document.getElementById("cart-items-input");
+
+        if (!container) return;
+
+        const entries = Object.entries(cart);
+
+        let total = 0;
+        let count = 0;
+
+        if (entries.length === 0) {
+            container.innerHTML =
+                '<div class="cart-empty">Your cart is empty. Add products to begin.</div>';
+        } else {
+            container.innerHTML = entries.map(([key, item]) => {
+                const unitTotal = item.price + item.modifier_total;
+                const lineTotal = unitTotal * item.quantity;
+
+                total += lineTotal;
+                count += item.quantity;
+
+                const modifierText = item.modifier_names.length
+                    ? item.modifier_names.join(", ")
+                    : "";
+
+                return `
+                    <div class="cart-item">
+                        <div>
+                            <div class="cart-item-name">
+                                ${escapeHtml(item.name)}
+                            </div>
+
+                            ${
+                                item.is_drink
+                                    ? ""
+                                    : `<div class="cart-item-details">Package: ${escapeHtml(item.package_label)}</div>`
+                            }
+
+                            ${
+                                modifierText
+                                    ? `<div class="cart-item-details">Options: ${escapeHtml(modifierText)}</div>`
+                                    : ""
+                            }
+
+                            ${
+                                item.special_instructions
+                                    ? `<div class="cart-item-details">Note: ${escapeHtml(item.special_instructions)}</div>`
+                                    : ""
+                            }
+
+                            <div class="cart-item-price">
+                                GHC ${money(unitTotal)} each
+                            </div>
+
+                            <div class="quantity-control">
+                                <button
+                                    type="button"
+                                    data-action="decrease"
+                                    data-key="${escapeHtml(key)}"
+                                >&#45;</button>
+
+                                <span>${item.quantity}</span>
+
+                                <button
+                                    type="button"
+                                    data-action="increase"
+                                    data-key="${escapeHtml(key)}"
+                                >+</button>
+                            </div>
+                        </div>
+
+                        <div style="text-align:right;">
+                            <strong style="font-size:12px;">
+                                GHC ${money(lineTotal)}
+                            </strong>
+
+                            <br>
+
+                            <button
+                                type="button"
+                                class="remove-item"
+                                data-action="remove"
+                                data-key="${escapeHtml(key)}"
+                            >
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            container.querySelectorAll("[data-action]").forEach(button => {
+                button.addEventListener("click", function() {
+                    const key = this.dataset.key;
+                    const action = this.dataset.action;
+
+                    if (action === "increase") {
+                        changeQuantity(key, 1);
+                    } else if (action === "decrease") {
+                        changeQuantity(key, -1);
+                    } else if (action === "remove") {
+                        removeFromCart(key);
+                    }
+                });
+            });
+        }
+
+        totalElement.textContent = "GHC " + money(total);
+        countElement.textContent =
+            count + (count === 1 ? " item" : " items");
+
+        checkoutButton.disabled = entries.length === 0;
+
+        hiddenInput.value = JSON.stringify(
+            entries.map(([, item]) => ({
+                menu_item_id: item.menu_item_id,
+                package_size: item.package_size,
+                quantity: item.quantity,
+                modifier_option_ids: item.modifier_option_ids,
+                special_instructions: item.special_instructions
+            }))
+        );
+    }
+
+    const orderType = document.getElementById("order_type");
+
+    if (orderType) {
+        orderType.addEventListener("change", function() {
+            const tableField = document.getElementById("table-field");
+            const tableInput = document.getElementById("table_number");
+            const deliveryFields = document.getElementById("delivery-fields");
+            const deliveryAddress = document.getElementById("delivery_address");
+            const dineIn = this.value === "DINE_IN";
+            const delivery = this.value === "DELIVERY";
+
+            tableField.style.display = dineIn ? "block" : "none";
+            tableInput.required = dineIn;
+
+            deliveryFields.style.display = delivery ? "block" : "none";
+            deliveryAddress.required = delivery;
+
+            if (!dineIn) {
+                tableInput.value = "";
+            }
+
+            if (!delivery) {
+                deliveryAddress.value = "";
+                document.getElementById("delivery_notes").value = "";
+            }
+        });
+    }
+
+    const checkoutForm = document.getElementById("checkout-form");
+
+    if (checkoutForm) {
+        checkoutForm.addEventListener("submit", function(event) {
+            if (Object.keys(cart).length === 0) {
+                event.preventDefault();
+                alert("Add products to the cart first.");
+                return;
+            }
+
+            const button = document.getElementById("checkout-button");
+
+            button.disabled = true;
+            button.textContent = "Processing sale...";
+        });
+    }
+</script>
+
+<style>
+/* SMARTSERVE-POS-CHECKOUT-SCROLL */
+.pos-panel.cart-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.pos-panel.cart-panel .pos-heading {
+    flex: 0 0 auto;
+}
+
+.pos-panel.cart-panel #cart-items {
+    flex: 1 1 auto;
+    min-height: 80px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.pos-panel.cart-panel .cart-total {
+    flex: 0 0 auto;
+}
+
+.pos-panel.cart-panel .checkout-fields {
+    flex: 0 1 48%;
+    min-height: 190px;
+    max-height: 48%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.pos-panel.cart-panel .checkout-button {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+}
+
+@media (min-width: 900px) {
+    .pos-panel.cart-panel {
+        position: sticky;
+        top: 16px;
+        height: calc(100vh - 112px);
+        max-height: 900px;
+        min-height: 420px;
+    }
+}
+
+@media (max-width: 899px) {
+    .pos-panel.cart-panel {
+        position: static;
+        height: auto;
+        max-height: 76vh;
+        min-height: 360px;
+    }
+
+    .pos-panel.cart-panel .checkout-fields {
+        flex-basis: 50%;
+        max-height: 50%;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,124 @@
+
+{% extends "menu/base.html" %}
+
+{% block title %}Modifiers{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Modifiers & Extras</h1>
+        <p>Give customers options to customize their orders.</p>
+    </div>
+    <a class="btn" href="{% url 'menu:modifier_create' organization.pk %}">＋ Create Modifier Group</a>
+</div>
+
+{% if groups %}
+    {% for group in groups %}
+        <div class="card">
+            <div class="page-heading" style="margin-bottom:15px;">
+                <div>
+                    <h2 class="card-title" style="margin-bottom:6px;">{{ group.name }}</h2>
+                    {% if group.description %}
+                        <p style="margin:0;color:var(--muted);font-size:12px;">{{ group.description }}</p>
+                    {% endif %}
+                    <div style="margin-top:9px;">
+                        <span class="badge">Minimum: {{ group.min_selections }}</span>
+                        <span class="badge">Maximum: {{ group.max_selections }}</span>
+                        {% if group.pricing_type == "FIXED_PRICE" %}
+                            <span class="badge badge-active">Fixed Package Pricing</span>
+                        {% else %}
+                            <span class="badge">Add-on Pricing</span>
+                        {% endif %}
+                        {% if group.is_active %}
+                            <span class="badge badge-active">Active</span>
+                        {% else %}
+                            <span class="badge badge-inactive">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <a class="btn btn-secondary btn-small"
+                       href="{% url 'menu:modifier_edit' organization.pk group.pk %}">Edit Group</a>
+                    <a class="btn btn-secondary btn-small"
+                       href="{% url 'menu:modifier_assign_items' organization.pk group.pk %}">Assign Menu Items</a>
+                    <a class="btn btn-small"
+                       href="{% url 'menu:modifier_option_create' organization.pk group.pk %}">＋ Add Option</a>
+                </div>
+            </div>
+
+            <div style="margin:12px 0;padding:12px;background:var(--surface, #f8fafc);border-radius:8px;">
+                <strong>Currently assigned to:</strong>
+                {% for assignment in group.menu_item_assignments.all %}
+                    <span class="badge">{{ assignment.menu_item.name }}</span>
+                {% empty %}
+                    <span style="color:var(--muted);">No menu items assigned yet.</span>
+                {% endfor %}
+            </div>
+
+            {% with options=group.modifieroption_set.all %}
+                {% if options %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Option</th>
+                                    <th>
+                                        {% if group.pricing_type == "FIXED_PRICE" %}
+                                            Package Price
+                                        {% else %}
+                                            Additional Price
+                                        {% endif %}
+                                    </th>
+                                    <th>Availability</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for option in options %}
+                                <tr>
+                                    <td>
+                                        <div class="table-primary">{{ option.name }}</div>
+                                        {% if option.description %}
+                                            <div class="table-muted">{{ option.description }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="table-primary">GH₵ {{ option.price_adjustment|floatformat:2 }}</td>
+                                    <td>
+                                        {% if option.is_available %}
+                                            <span class="badge badge-active">Available</span>
+                                        {% else %}
+                                            <span class="badge badge-inactive">Unavailable</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form method="post"
+                                              action="{% url 'menu:modifier_option_toggle' organization.pk group.pk option.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-small {% if option.is_available %}btn-danger{% else %}btn-secondary{% endif %}">
+                                                {% if option.is_available %}Disable{% else %}Enable{% endif %}
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No options have been added to this group yet.</p>
+                        <a class="btn btn-secondary" href="{% url 'menu:modifier_option_create' organization.pk group.pk %}">Add First Option</a>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card empty-state">
+        <h3>No modifier groups yet</h3>
+        <p>Create groups such as Size, Toppings, Extras or Side Options.</p>
+        <a class="btn" href="{% url 'menu:modifier_create' organization.pk %}">Create First Modifier Group</a>
+    </div>
+{% endif %}
+{% endblock %}

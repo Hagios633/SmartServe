@@ -1,0 +1,138 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Subscriptions | SmartServe{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Subscriptions</h1>
+        <p class="subtitle">
+            Manage restaurant subscriptions, billing periods, renewals and cancellations.
+        </p>
+    </div>
+
+    <a
+        href="{% url 'platform_admin:subscription_create' %}"
+        class="btn"
+    >
+        + Create Subscription
+    </a>
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Organization</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Billing</th>
+                    <th>Currency</th>
+                    <th>Start Date</th>
+                    <th>Period End</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for subscription in subscriptions %}
+                    <tr>
+                        <td>
+                            <strong>
+                                {{ subscription.organization.name }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ subscription.plan.name }}
+                        </td>
+
+                        <td>
+                            <span class="status {{ subscription.status|lower }}">
+                                {{ subscription.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ subscription.get_billing_cycle_display }}
+                        </td>
+
+                        <td>
+                            {% if subscription.currency == "GHS" %}
+                                GHC
+                            {% else %}
+                                {{ subscription.currency }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ subscription.start_date|date:"d M Y"|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ subscription.current_period_end|date:"d M Y"|default:"—" }}
+                        </td>
+
+                        <td>
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+
+                                <a
+                                    href="{% url 'platform_admin:subscription_edit' subscription.pk %}"
+                                    class="btn btn-secondary"
+                                >
+                                    Edit
+                                </a>
+
+                                {% if subscription.is_current and subscription.status != "CANCELLED" and subscription.status != "EXPIRED" %}
+
+                                    <a
+                                        href="{% url 'platform_admin:payment_create' %}?subscription={{ subscription.pk }}"
+                                        class="btn btn-secondary"
+                                    >
+                                        Record Payment
+                                    </a>
+
+                                    <a
+                                        href="{% url 'platform_admin:subscription_cancel' subscription.pk %}"
+                                        class="btn btn-secondary"
+                                        style="background:#A84F32;color:#FFFCF7;border-color:#A84F32;"
+                                    >
+                                        Cancel Subscription
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="status">
+                                        {% if subscription.status == "CANCELLED" %}
+                                            Cancelled
+                                        {% elif subscription.status == "EXPIRED" %}
+                                            Expired
+                                        {% else %}
+                                            Not Current
+                                        {% endif %}
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="empty">
+                            No subscriptions have been created yet.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

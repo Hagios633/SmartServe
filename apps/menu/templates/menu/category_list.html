@@ -1,0 +1,72 @@
+
+{% extends "menu/base.html" %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Menu Categories</h1>
+        <p>Organize menu items into meaningful groups.</p>
+    </div>
+    <a class="btn" href="{% url 'menu:category_create' organization.pk %}">＋ Create Category</a>
+</div>
+
+<div class="card">
+    {% if categories %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Items</th>
+                        <th>Display Order</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td>
+                            <div class="table-primary">{{ category.name }}</div>
+                            {% if category.description %}
+                                <div class="table-muted">{{ category.description|truncatechars:70 }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ category.item_count }}</td>
+                        <td>{{ category.sort_order }}</td>
+                        <td>
+                            {% if category.is_active %}
+                                <span class="badge badge-active">Active</span>
+                            {% else %}
+                                <span class="badge badge-inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-secondary btn-small"
+                                   href="{% url 'menu:category_edit' organization.pk category.pk %}">Edit</a>
+
+                                <form method="post" action="{% url 'menu:category_toggle' organization.pk category.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-small {% if category.is_active %}btn-danger{% else %}btn-secondary{% endif %}" type="submit">
+                                        {% if category.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No menu categories found</h3>
+            <p>Create your first category to organize your menu.</p>
+            <a class="btn" href="{% url 'menu:category_create' organization.pk %}">Create Category</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

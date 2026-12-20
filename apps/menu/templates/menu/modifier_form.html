@@ -1,0 +1,56 @@
+
+{% extends "menu/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'menu:dashboard' organization.pk %}">Menu</a>
+    / <a href="{% url 'menu:modifier_list' organization.pk %}">Modifiers</a>
+    / {{ page_title }}
+</div>
+
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p>Configure the customization rules for this modifier group.</p>
+    </div>
+</div>
+
+<div class="card" style="max-width:780px;">
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="message error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-field {% if field.name == 'description' %}full{% endif %}">
+                    {% if field.field.widget.input_type == "checkbox" %}
+                        <div class="checkbox-row">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        </div>
+                    {% else %}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    {% endif %}
+
+                    {% if field.help_text %}
+                        <span class="helptext">{{ field.help_text }}</span>
+                    {% endif %}
+
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="form-actions">
+            <button class="btn" type="submit">Save Modifier Group</button>
+            <a class="btn btn-secondary" href="{% url 'menu:modifier_list' organization.pk %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

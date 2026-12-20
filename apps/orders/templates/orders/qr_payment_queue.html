@@ -1,0 +1,91 @@
+{% extends "restaurants/base.html" %}
+
+{% block title %}QR Order Payments{% endblock %}
+
+{% block content %}
+<style>
+.qr-payments{max-width:1180px;margin:0 auto}
+.qr-payments h1{margin:0 0 6px;font-size:25px}
+.qr-payments .intro{color:#64748b;margin:0 0 22px}
+.payment-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:16px}
+.payment-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.payment-head h2{font-size:17px;margin:0 0 5px}
+.payment-meta{font-size:13px;color:#64748b}
+.payment-values{display:flex;gap:22px;flex-wrap:wrap;margin:16px 0;padding:12px;background:#f8fafc;border-radius:8px}
+.payment-values strong{display:block;font-size:17px;color:#0f766e}
+.payment-values span{font-size:11px;color:#64748b}
+.payment-items{font-size:13px;margin:10px 0}
+.payment-form{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr auto;gap:10px;align-items:end}
+.payment-form label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:5px}
+.payment-form input,.payment-form select{width:100%;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:7px}
+.payment-submit{border:0;border-radius:7px;padding:11px 15px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer}
+.payment-warning{font-size:12px;color:#92400e;margin-top:10px}
+.payment-empty{padding:35px;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:12px;color:#64748b}
+@media(max-width:850px){.payment-form{grid-template-columns:1fr 1fr}.payment-submit{grid-column:1/-1}}
+@media(max-width:520px){.payment-form{grid-template-columns:1fr}}
+</style>
+
+<div class="qr-payments">
+    <h1>QR / Online Order Payments</h1>
+    <p class="intro">Record and confirm restaurant payments for QR orders. Courier delivery fees are paid separately to the courier.</p>
+
+    {% for row in payment_rows %}
+    <section class="payment-card">
+        <div class="payment-head">
+            <div>
+                <h2>Order #{{ row.order.pk }} · {{ row.order.customer_name|default:"Customer" }}</h2>
+                <div class="payment-meta">
+                    {{ row.order.branch.name }} · {{ row.order.get_order_type_display }} ·
+                    {{ row.order.get_status_display }} · {{ row.order.created_at|date:"d M Y, H:i" }}
+                </div>
+                {% if row.order.customer_phone %}
+                <div class="payment-meta">{{ row.order.customer_phone }}</div>
+                {% endif %}
+            </div>
+            <strong>{{ row.order.currency }} {{ row.order.total_amount|floatformat:2 }}</strong>
+        </div>
+
+        <div class="payment-items">
+            {% for item in row.order.items.all %}
+                {{ item.quantity }} × {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="payment-values">
+            <div><span>ORDER TOTAL</span><strong>{{ row.order.currency }} {{ row.order.total_amount|floatformat:2 }}</strong></div>
+            <div><span>PAID</span><strong>{{ row.order.currency }} {{ row.paid|floatformat:2 }}</strong></div>
+            <div><span>OUTSTANDING</span><strong>{{ row.order.currency }} {{ row.balance|floatformat:2 }}</strong></div>
+        </div>
+
+        <form class="payment-form" method="post" action="{% url 'orders:qr_record_payment' organization.pk row.order.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="idempotency_key" value="{{ row.idempotency_key }}">
+            <div>
+                <label for="method-{{ row.order.pk }}">Payment method</label>
+                <select id="method-{{ row.order.pk }}" name="method" required>
+                    <option value="MOBILE_MONEY">Mobile Money</option>
+                    <option value="BANK_TRANSFER">Bank Transfer</option>
+                    <option value="CASH">Cash</option>
+                </select>
+            </div>
+            <div>
+                <label for="amount-{{ row.order.pk }}">Amount received ({{ row.order.currency }})</label>
+                <input id="amount-{{ row.order.pk }}" name="amount" type="number" min="0.01" max="{{ row.balance }}" step="0.01" value="{{ row.balance }}" required>
+            </div>
+            <div>
+                <label for="reference-{{ row.order.pk }}">Transaction reference</label>
+                <input id="reference-{{ row.order.pk }}" name="provider_reference" maxlength="180" placeholder="Required for MoMo / bank transfer">
+            </div>
+            <div>
+                <label>Confirmation</label>
+                <span class="payment-meta">Confirm only after checking the transaction.</span>
+            </div>
+            <button class="payment-submit" type="submit" onclick="return confirm('Have you independently confirmed receipt of this payment?');">Confirm payment</button>
+        </form>
+        <p class="payment-warning">Do not confirm a Mobile Money or bank transfer based only on a screenshot or customer claim. Verify receipt in the merchant account first. Cash is recorded when physically received.</p>
+    </section>
+    {% empty %}
+    <div class="payment-empty">There are no outstanding QR order payments.</div>
+    {% endfor %}
+</div>
+{% endblock %}

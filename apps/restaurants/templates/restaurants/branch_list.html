@@ -1,0 +1,166 @@
+
+{% extends "restaurants/base.html" %}
+
+{% block title %}Branches | {{ organization.name }} | SmartServe{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Branches</h1>
+        <div class="muted">
+            Manage restaurant locations and customer QR ordering.
+        </div>
+    </div>
+
+    <div class="actions">
+        <a
+            class="btn btn-secondary"
+            href="{% url 'restaurants:dashboard' organization.id %}"
+        >
+            Dashboard
+        </a>
+
+        {% if can_manage %}
+            <a
+                class="btn"
+                href="{% url 'restaurants:branch_create' organization.id %}"
+            >
+                + Add branch
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="page-heading">
+        <div>
+            <h2>Restaurant locations</h2>
+            <div class="muted">
+                {{ branches|length }} accessible branch{{ branches|length|pluralize }}
+            </div>
+        </div>
+    </div>
+
+    {% if branches %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Branch</th>
+                        <th>Code</th>
+                        <th>Location</th>
+                        <th>Status</th>
+
+                        {% if can_manage or can_download_qr %}
+                            <th>QR ordering</th>
+                        {% endif %}
+
+                        {% if can_manage %}
+                            <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for branch in branches %}
+                        <tr>
+                            <td>
+                                <strong>{{ branch.name }}</strong>
+                            </td>
+
+                            <td>
+                                {{ branch.branch_code|default:"—" }}
+                            </td>
+
+                            <td>
+                                {{ branch.city|default:"—" }}
+                                {% if branch.region %}
+                                    , {{ branch.region }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if branch.is_active %}
+                                    <span class="status">Active</span>
+                                {% else %}
+                                    <span class="status inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            {% if can_manage or can_download_qr %}
+                                <td>
+                                    {% if branch.is_active %}
+                                        {% if can_manage %}
+                                            <a
+                                                href="{{ branch.public_order_url }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                Open ordering page
+                                            </a>
+                                        {% endif %}
+
+                                        {% if branch.can_download_qr %}
+                                            <a
+                                                class="btn"
+                                                href="{% url 'restaurants:branch_qr_download' organization.id branch.id %}"
+                                            >
+                                                Download QR
+                                            </a>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="muted">
+                                            Unavailable while inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            {% endif %}
+
+                            {% if can_manage %}
+                                <td>
+                                    <div class="actions">
+                                        <a
+                                            class="btn btn-secondary"
+                                            href="{% url 'restaurants:branch_edit' organization.id branch.id %}"
+                                        >
+                                            Edit
+                                        </a>
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'restaurants:branch_toggle' organization.id branch.id %}"
+                                        >
+                                            {% csrf_token %}
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-secondary"
+                                            >
+                                                {% if branch.is_active %}
+                                                    Deactivate
+                                                {% else %}
+                                                    Activate
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            No branches are available yet.
+
+            {% if can_manage %}
+                <p>Create your first branch to get started.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

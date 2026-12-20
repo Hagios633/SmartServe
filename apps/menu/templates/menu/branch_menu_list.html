@@ -1,0 +1,83 @@
+
+{% extends "menu/base.html" %}
+
+{% block title %}Branch Menus{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Branch Menus</h1>
+        <p>Manage menu availability and selling prices for each restaurant branch.</p>
+    </div>
+
+    <a class="btn btn-secondary"
+       href="{% url 'menu:dashboard' organization.pk %}">
+        Back to Menu
+    </a>
+</div>
+
+<div class="card">
+    {% if branches %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Branch</th>
+                        <th>Branch Code</th>
+                        <th>Status</th>
+                        <th>Menu Management</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for branch in branches %}
+                    <tr>
+                        <td>
+                            <div class="table-primary">
+                                {{ branch.name }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if branch.branch_code %}
+                                {{ branch.branch_code }}
+                            {% else %}
+                                <span class="table-muted">Not assigned</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if branch.is_active %}
+                                <span class="badge badge-active">Active</span>
+                            {% else %}
+                                <span class="badge badge-inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a class="btn btn-small"
+                               href="{% url 'menu:branch_menu_detail' organization.pk branch.pk %}">
+                                Manage Menu
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No branches available</h3>
+            <p>
+                There are currently no active branches available
+                for branch menu management.
+            </p>
+
+            <a class="btn btn-secondary"
+               href="{% url 'restaurants:branch_list' organization.pk %}">
+                View Branches
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

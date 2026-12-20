@@ -1,0 +1,5 @@
+﻿Django==6.1.4
+dj-database-url==3.1.2
+python-dotenv==1.2.4
+qrcode==8.2
+Pillow==13.0.0

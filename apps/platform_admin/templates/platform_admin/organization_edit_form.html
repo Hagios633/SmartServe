@@ -1,0 +1,98 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Edit {{ organization.name }} | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Edit Organization</h1>
+        <p class="subtitle">
+            Update customer and business contact information
+            for {{ organization.name }}.
+        </p>
+    </div>
+
+    <a
+        href="{% url 'platform_admin:organizations' %}{% if organization.is_archived %}?show_archived=1{% endif %}"
+        class="btn btn-secondary"
+    >
+        Back to Organizations
+    </a>
+</div>
+
+<div class="panel" style="max-width:900px;">
+    <div class="panel-heading">
+        <h2>Organization Information</h2>
+    </div>
+
+    <div style="background:#F5F0E6;border:1px solid #E8E0D3;border-radius:10px;padding:14px 16px;margin-bottom:20px;">
+        <strong style="color:#183C32;">
+            Customer contact email
+        </strong>
+
+        <p style="margin:6px 0 0;line-height:1.6;">
+            This is the organization's contact email used for
+            payment receipts and customer communication.
+            It is separate from the owner's SmartServe login email.
+            Do not enter the platform administrator's email unless
+            it genuinely belongs to this customer.
+        </p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div
+                class="message"
+                style="background:#F5E5DF;color:#A84F32;margin-bottom:18px;"
+            >
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small
+                            class="subtitle"
+                            style="display:block;margin-top:6px;line-height:1.5;"
+                        >
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small
+                            style="display:block;color:#A84F32;margin-top:5px;"
+                        >
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;">
+            <button type="submit" class="btn">
+                Save Organization Details
+            </button>
+
+            <a
+                href="{% url 'platform_admin:organizations' %}{% if organization.is_archived %}?show_archived=1{% endif %}"
+                class="btn btn-secondary"
+            >
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

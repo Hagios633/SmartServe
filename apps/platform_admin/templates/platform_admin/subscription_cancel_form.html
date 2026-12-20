@@ -1,0 +1,86 @@
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Cancel Subscription | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Cancel Subscription</h1>
+        <p class="subtitle">
+            Confirm cancellation of this organization's subscription.
+        </p>
+    </div>
+</div>
+
+<div class="panel">
+    <div style="padding:24px;">
+        <h2>{{ subscription.organization.name }}</h2>
+
+        <p>
+            <strong>Plan:</strong>
+            {{ subscription.plan.name }}
+        </p>
+
+        <p>
+            <strong>Current status:</strong>
+            {{ subscription.get_status_display }}
+        </p>
+
+        <p>
+            <strong>Billing cycle:</strong>
+            {{ subscription.get_billing_cycle_display }}
+        </p>
+
+        <p>
+            <strong>Current period end:</strong>
+            {{ subscription.current_period_end|date:"d M Y"|default:"—" }}
+        </p>
+
+        <div style="margin:20px 0;padding:16px;background:#fff4ed;border:1px solid #e8b49d;border-radius:8px;">
+            <strong>Important:</strong>
+            Cancelling this subscription will mark it as CANCELLED and
+            release its current subscription slot. Existing payment records
+            will remain preserved. This action does not delete the
+            organization or its records.
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                {{ form.reason.label_tag }}
+                {{ form.reason }}
+
+                {% if form.reason.errors %}
+                    <div class="error">
+                        {{ form.reason.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+                <button
+                    type="submit"
+                    class="btn"
+                    style="background:#A84F32;color:#FFFCF7;"
+                >
+                    Confirm Cancellation
+                </button>
+
+                <a
+                    href="{% url 'platform_admin:subscriptions' %}"
+                    class="btn btn-secondary"
+                >
+                    Go Back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

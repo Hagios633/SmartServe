@@ -1,0 +1,247 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ issue.title }} | SmartServe</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --forest: #183C32;
+            --ivory: #F5F0E6;
+            --gold: #B68A45;
+            --espresso: #2B211D;
+            --white: #FFFCF7;
+            --terracotta: #A84F32;
+            --muted: #77736C;
+            --border: #E9DFCD;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 28px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                radial-gradient(
+                    circle at top left,
+                    #e8dfce,
+                    transparent 38%
+                ),
+                var(--ivory);
+
+            color: var(--espresso);
+            font-family: "DM Sans", sans-serif;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 30px;
+
+            color: var(--forest);
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+
+            border-radius: 13px;
+            background: var(--forest);
+            color: var(--gold);
+            font-size: 24px;
+        }
+
+        .panel {
+            padding: 55px 45px;
+
+            border: 1px solid rgba(182, 138, 69, .35);
+            border-radius: 24px;
+
+            background: var(--white);
+
+            box-shadow:
+                0 24px 70px rgba(43, 33, 29, .09);
+        }
+
+        .status-icon {
+            display: grid;
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 26px;
+
+            place-items: center;
+
+            border: 1px solid rgba(182, 138, 69, .4);
+            border-radius: 50%;
+
+            background: var(--ivory);
+            color: var(--terracotta);
+
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .eyebrow {
+            margin: 0 0 13px;
+
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            max-width: 500px;
+            margin: 0 auto 18px;
+
+            color: var(--forest);
+
+            font-family: "Playfair Display", serif;
+            font-size: clamp(29px, 5vw, 40px);
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .restaurant {
+            margin: 0 0 23px;
+
+            color: var(--espresso);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .message {
+            max-width: 470px;
+            margin: 0 auto;
+
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .notice {
+            margin-top: 32px;
+            padding: 19px 20px;
+
+            border: 1px solid var(--border);
+            border-radius: 13px;
+
+            background: #F9F5ED;
+            color: var(--espresso);
+
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .notice strong {
+            color: var(--forest);
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 28px;
+
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .footer strong {
+            color: var(--forest);
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 17px;
+            }
+
+            .panel {
+                padding: 42px 23px;
+                border-radius: 19px;
+            }
+
+            .brand {
+                margin-bottom: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+
+        <div class="brand">
+            <span class="brand-mark">✦</span>
+            <span>SMARTSERVE</span>
+        </div>
+
+        <section class="panel">
+
+            <div class="status-icon">!</div>
+
+            <p class="eyebrow">
+                Online ordering notice
+            </p>
+
+            <h1>
+                {{ issue.title }}
+            </h1>
+
+            <p class="restaurant">
+                {{ organization.business_name|default:organization.name }}
+            </p>
+
+            <p class="message">
+                {{ issue.message }}
+            </p>
+
+            <div class="notice">
+                <strong>{{ issue.action }}</strong>
+                <br>
+                We apologise for the inconvenience.
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            Powered by <strong>SmartServe</strong>
+            <br>
+            Restaurant management, made simpler.
+        </footer>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track your order | SmartServe</title>
+
+    {% if order.status != "COMPLETED" and order.status != "CANCELLED" and order.status != "REJECTED" %}
+        <meta http-equiv="refresh" content="15">
+    {% endif %}
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px 16px;
+            background: #f5f8f7;
+            color: #18332d;
+            font-family: "DM Sans", sans-serif;
+        }
+
+        .confirmation {
+            width: min(100%, 540px);
+            padding: 34px;
+            background: #fff;
+            border: 1px solid #e3ebe8;
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgba(20, 60, 48, .06);
+        }
+
+        .success-icon {
+            width: 65px;
+            height: 65px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 18px;
+            color: #0f766e;
+            background: #e8f6f1;
+            border-radius: 50%;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .heading {
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .muted {
+            color: #71817b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .order-number {
+            margin: 24px 0;
+            padding: 17px;
+            background: #f5f8f7;
+            border: 1px solid #e3ebe8;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .order-number small {
+            display: block;
+            color: #71817b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+        }
+
+        .order-number strong {
+            display: block;
+            margin-top: 7px;
+            color: #0f766e;
+            font-size: 23px;
+        }
+
+        .section-title {
+            margin: 28px 0 18px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .status-panel {
+            padding: 20px;
+            background: #fbfcfc;
+            border: 1px solid #e7eeeb;
+            border-radius: 13px;
+        }
+
+        .status-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .status-heading span:first-child {
+            color: #71817b;
+            font-size: 13px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #e8f6f1;
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .status-badge.cancelled,
+        .status-badge.rejected {
+            background: #fff0ef;
+            color: #b42318;
+        }
+
+        .status-badge.completed {
+            background: #e8f6f1;
+            color: #087443;
+        }
+
+        .timeline {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .timeline-step {
+            position: relative;
+            display: flex;
+            gap: 14px;
+            min-height: 66px;
+        }
+
+        .timeline-step:last-child {
+            min-height: auto;
+        }
+
+        .timeline-marker {
+            position: relative;
+            z-index: 1;
+            flex: 0 0 25px;
+            width: 25px;
+            height: 25px;
+            display: grid;
+            place-items: center;
+            border: 2px solid #dce5e1;
+            border-radius: 50%;
+            background: #fff;
+            color: #9aa7a2;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .timeline-step:not(:last-child)::after {
+            position: absolute;
+            content: "";
+            left: 11px;
+            top: 25px;
+            bottom: 0;
+            width: 2px;
+            background: #e1e9e5;
+        }
+
+        .timeline-step.done .timeline-marker {
+            border-color: #0f766e;
+            background: #0f766e;
+            color: #fff;
+        }
+
+        .timeline-step.done:not(:last-child)::after {
+            background: #0f766e;
+        }
+
+        .timeline-step.current .timeline-marker {
+            border-color: #0f766e;
+            background: #e8f6f1;
+            color: #0f766e;
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, .09);
+        }
+
+        .timeline-content {
+            padding: 2px 0 19px;
+        }
+
+        .timeline-content strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .timeline-content small {
+            display: block;
+            margin-top: 4px;
+            color: #87958f;
+            font-size: 11px;
+        }
+
+        .timeline-step:not(.done):not(.current) .timeline-content strong {
+            color: #9aa7a2;
+        }
+
+        .details {
+            margin: 22px 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf1ef;
+            font-size: 13px;
+        }
+
+        .detail-row span:first-child {
+            color: #71817b;
+        }
+
+        .detail-row strong {
+            text-align: right;
+        }
+
+        .total {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .notice {
+            margin-top: 20px;
+            padding: 14px;
+            background: #edf7f4;
+            border-radius: 10px;
+            color: #27685d;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .notice.warning {
+            background: #fff6e8;
+            color: #925b12;
+        }
+
+        .notice.danger {
+            background: #fff0ef;
+            color: #b42318;
+        }
+
+        .refresh-note {
+            margin-top: 17px;
+            color: #9aa7a2;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .powered {
+            margin-top: 26px;
+            color: #9aa7a2;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .confirmation {
+                padding: 24px 19px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .detail-row {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="confirmation">
+
+        <div class="heading">
+            {% if order.status == "CANCELLED" or order.status == "REJECTED" %}
+                <div class="success-icon" style="color:#b42318;background:#fff0ef;">!</div>
+                <h1>Order update</h1>
+            {% elif order.status == "COMPLETED" %}
+                <div class="success-icon">✓</div>
+                <h1>Order completed!</h1>
+            {% else %}
+                <div class="success-icon">✓</div>
+                <h1>Order received!</h1>
+            {% endif %}
+
+            <p class="muted">
+                Thank you, {{ order.customer_name }}.
+                {% if order.status == "COMPLETED" %}
+                    Your order has been completed. Thank you for choosing
+                    {{ organization.business_name|default:organization.name }}.
+                {% elif order.status == "CANCELLED" %}
+                    Your order has been cancelled. Please contact the restaurant for assistance.
+                {% elif order.status == "REJECTED" %}
+                    Unfortunately, the restaurant could not accept your order.
+                    Please contact the branch for assistance.
+                {% else %}
+                    Your order has been sent to
+                    {{ organization.business_name|default:organization.name }}.
+                    You can follow its progress below.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="order-number">
+            <small>Your order number</small>
+            <strong>{{ order.order_number }}</strong>
+        </div>
+
+        <h2 class="section-title">Order progress</h2>
+
+        <div class="status-panel">
+
+            <div class="status-heading">
+                <span>Current status</span>
+
+                <span class="status-badge
+                    {% if order.status == 'COMPLETED' %}completed
+                    {% elif order.status == 'CANCELLED' %}cancelled
+                    {% elif order.status == 'REJECTED' %}rejected
+                    {% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+            {% if order.status == "CANCELLED" or order.status == "REJECTED" %}
+
+                <div class="notice danger">
+                    {% if order.status == "CANCELLED" %}
+                        This order has been cancelled by the restaurant.
+                    {% else %}
+                        The restaurant was unable to accept this order.
+                    {% endif %}
+                    Please contact {{ branch.name }} for further information.
+                </div>
+
+            {% else %}
+
+                <div class="timeline">
+
+                    <div class="timeline-step
+                        {% if order.status == 'PENDING' %}current
+                        {% else %}done{% endif %}">
+                        <div class="timeline-marker">
+                            {% if order.status == "PENDING" %}1{% else %}✓{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <strong>Order received</strong>
+                            <small>Your order has been submitted successfully.</small>
+                        </div>
+                    </div>
+
+                    <div class="timeline-step
+                        {% if order.status == 'ACCEPTED' %}current
+                        {% elif order.status == 'PREPARING' or order.status == 'READY' or order.status == 'COMPLETED' %}done
+                        {% endif %}">
+                        <div class="timeline-marker">
+                            {% if order.status == "ACCEPTED" %}2
+                            {% elif order.status == "PREPARING" or order.status == "READY" or order.status == "COMPLETED" %}✓
+                            {% else %}2{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <strong>Order accepted</strong>
+                            <small>
+                                {% if order.accepted_at %}
+                                    {{ order.accepted_at|date:"M j, Y · g:i A" }}
+                                {% else %}
+                                    Waiting for restaurant confirmation.
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="timeline-step
+                        {% if order.status == 'PREPARING' %}current
+                        {% elif order.status == 'READY' or order.status == 'COMPLETED' %}done
+                        {% endif %}">
+                        <div class="timeline-marker">
+                            {% if order.status == "PREPARING" %}3
+                            {% elif order.status == "READY" or order.status == "COMPLETED" %}✓
+                            {% else %}3{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <strong>Being prepared</strong>
+                            <small>
+                                {% if order.preparing_at %}
+                                    {{ order.preparing_at|date:"M j, Y · g:i A" }}
+                                {% else %}
+                                    Your meal will be prepared after acceptance.
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="timeline-step
+                        {% if order.status == 'READY' %}current
+                        {% elif order.status == 'COMPLETED' %}done
+                        {% endif %}">
+                        <div class="timeline-marker">
+                            {% if order.status == "READY" %}4
+                            {% elif order.status == "COMPLETED" %}✓
+                            {% else %}4{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <strong>Ready</strong>
+                            <small>
+                                {% if order.ready_at %}
+                                    {{ order.ready_at|date:"M j, Y · g:i A" }}
+                                {% else %}
+                                    We will update you when your order is ready.
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="timeline-step
+                        {% if order.status == 'COMPLETED' %}done{% endif %}">
+                        <div class="timeline-marker">
+                            {% if order.status == "COMPLETED" %}✓{% else %}5{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <strong>Completed</strong>
+                            <small>
+                                {% if order.completed_at %}
+                                    {{ order.completed_at|date:"M j, Y · g:i A" }}
+                                {% else %}
+                                    Your order will be marked complete when fulfilled.
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                </div>
+
+            {% endif %}
+        </div>
+
+        <h2 class="section-title">Order details</h2>
+
+        <div class="details">
+            <div class="detail-row">
+                <span>Branch</span>
+                <strong>{{ branch.name }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Order type</span>
+                <strong>{{ order.get_order_type_display }}</strong>
+            </div>
+
+            {% if order.table_number %}
+                <div class="detail-row">
+                    <span>Table number</span>
+                    <strong>{{ order.table_number }}</strong>
+                </div>
+            {% endif %}
+
+            <div class="detail-row">
+                <span>Payment status</span>
+                <strong>{{ order.get_payment_status_display }}</strong>
+            </div>
+
+            <div class="detail-row total">
+                <span>Total</span>
+                <strong>{{ order.currency }} {{ order.total_amount|floatformat:2 }}</strong>
+            </div>
+        </div>
+
+        {% if order.status == "CANCELLED" or order.status == "REJECTED" %}
+            <div class="notice warning">
+                If you have already made a payment, contact the restaurant
+                to confirm the payment and refund arrangements.
+            </div>
+        {% elif order.payment_status == "PAID" %}
+            <div class="notice">
+                Your payment has been recorded successfully.
+                Thank you!
+            </div>
+        {% elif order.payment_status == "PARTIALLY_PAID" %}
+            <div class="notice warning">
+                Your order has been partially paid.
+                Please contact the restaurant about the outstanding balance.
+            </div>
+        {% else %}
+            <div class="notice">
+                Your order is awaiting payment.
+                Please follow the restaurant's instructions for payment.
+            </div>
+        {% endif %}
+
+        {% if order.status != "COMPLETED" and order.status != "CANCELLED" and order.status != "REJECTED" %}
+            <div class="refresh-note">
+                <span>Order updates refresh automatically every 15 seconds.</span>
+            </div>
+        {% endif %}
+
+        <div class="powered">Powered by SmartServe</div>
+
+    </main>
+</body>
+</html>

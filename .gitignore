@@ -39,3 +39,77 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python and Django
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.log
+.pytest_cache/
+.mypy_cache/
+
+# Local databases
+*.sqlite3
+*.sqlite
+*.db
+
+# Uploaded media and generated files
+/media/*
+!/media/.gitkeep
+/staticfiles/
+
+# Backups and temporary patches
+/backups/
+/_backups/
+/payment_edit_backup_*/
+/SmartServe_Public_Restaurant_Directory_Update/
+*.bak
+*.zip
+
+# Local environment files
+.env*
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local databases
+*.sqlite3
+*.sqlite
+*.db
+
+# Environment secrets
+.env*
+
+# Backups
+/backups/
+/_backups/
+/payment_edit_backup_*/
+
+# Generated media
+/media/*
+/staticfiles/
+
+# Build output
+/node_modules/
+/.next/
+/.vercel/
+
+# Historical backup files
+*.bak
+*.backup*
+*.before_*
+*.qr-backup
+*.package_prices_backup
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Historical patch directories
+/payment_edit_update/
+/smartserve_qr_payments/
+/smartserve_cancellation_patch_files/

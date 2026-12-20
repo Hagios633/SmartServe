@@ -1,0 +1,50 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}{{ page_title }} | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p class="subtitle">Configure plan limits, features and pricing.</p>
+    </div>
+    <a href="{% url 'platform_admin:plans' %}" class="btn btn-secondary">Back to Plans</a>
+</div>
+
+<div class="panel">
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="message">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-field">
+                    {% if field.field.widget.input_type == "checkbox" %}
+                        <div class="checkbox-field">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        </div>
+                    {% else %}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div style="color:var(--danger);font-size:11px;margin-top:5px;">{{ error }}</div>
+                    {% endfor %}
+
+                    {% if field.help_text %}
+                        <small style="color:var(--muted)">{{ field.help_text }}</small>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn">Save Subscription Plan</button>
+    </form>
+</div>
+{% endblock %}

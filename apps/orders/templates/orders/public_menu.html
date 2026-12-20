@@ -1,0 +1,1849 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ organization.business_name|default:organization.name }} | Order Online</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            font-family: "DM Sans", sans-serif;
+            color: #18332d;
+            background: #f5f8f7;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --border: #e3ebe8;
+            --muted: #71817b;
+            --danger: #b42318;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid rgba(15, 118, 110, .22);
+            outline-offset: 2px;
+        }
+
+        .header {
+            background: #103b38;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .header-inner {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .branch {
+            margin-top: 5px;
+            color: #c7e2dc;
+            font-size: 14px;
+        }
+
+        .header-note {
+            margin-top: 17px;
+            color: #e2f1ed;
+            font-size: 14px;
+        }
+
+        .container {
+            width: min(1100px, calc(100% - 32px));
+            margin: 30px auto 60px;
+        }
+
+        .section-heading {
+            margin: 0 0 6px;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .error {
+            padding: 13px 15px;
+            margin-bottom: 20px;
+            color: #a32929;
+            background: #fff0f0;
+            border: 1px solid #f4cccc;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 355px;
+            gap: 25px;
+            align-items: start;
+            margin-top: 26px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .product {
+            overflow: hidden;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            transition: box-shadow .2s, transform .2s;
+        }
+
+        .product:hover {
+            box-shadow: 0 8px 24px rgba(20, 60, 48, .06);
+            transform: translateY(-2px);
+        }
+
+        .product-image {
+            display: block;
+            width: 100%;
+            height: 175px;
+            object-fit: cover;
+            background: #edf3f1;
+        }
+
+        .image-placeholder {
+            display: grid;
+            place-items: center;
+            height: 125px;
+            color: #8ba49a;
+            background: #edf4f1;
+            font-size: 35px;
+        }
+
+        .product-content {
+            padding: 17px;
+        }
+
+        .category {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+        }
+
+        .product h3 {
+            margin: 7px 0 5px;
+            font-size: 17px;
+        }
+
+        .description {
+            min-height: 38px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .package-selector {
+            margin-top: 15px;
+            padding: 13px;
+            background: #f7faf9;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .package-selector-title {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .package-options {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        .package-option {
+            position: relative;
+            display: block;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .package-option input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .package-option-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 65px;
+            padding: 8px 3px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            transition: border-color .15s, background .15s;
+        }
+
+        .package-option input:checked + .package-option-content {
+            background: #e8f6f1;
+            border: 2px solid var(--primary);
+        }
+
+        .package-option input:focus-visible + .package-option-content {
+            outline: 3px solid rgba(15, 118, 110, .22);
+            outline-offset: 2px;
+        }
+
+        .package-option input:disabled + .package-option-content {
+            color: #a0aaa5;
+            background: #edf1ef;
+            cursor: not-allowed;
+            opacity: .65;
+        }
+
+        .package-option-name {
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .package-option-price {
+            margin-top: 5px;
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .package-option input:disabled + .package-option-content .package-option-price {
+            color: var(--muted);
+        }
+
+        .package-unavailable {
+            margin-top: 8px;
+            color: var(--danger);
+            font-size: 10px;
+        }
+
+        .modifier-group {
+            margin: 15px 0 0;
+            padding: 12px 0 0;
+            border: 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .modifier-group legend {
+            padding: 0;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .modifier-hint {
+            margin: 4px 0 8px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .modifier-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 0;
+            font-size: 12px;
+        }
+
+        .modifier-option label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .modifier-option input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--primary);
+        }
+
+        .modifier-option-price {
+            color: var(--muted);
+            white-space: nowrap;
+            font-size: 11px;
+        }
+
+        .instructions {
+            width: 100%;
+            min-height: 65px;
+            margin-top: 14px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 12px;
+        }
+
+        .add-button,
+        .submit-button {
+            width: 100%;
+            padding: 12px 15px;
+            color: white;
+            background: var(--primary);
+            border: 0;
+            border-radius: 9px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background .2s, opacity .2s;
+        }
+
+        .add-button {
+            margin-top: 13px;
+        }
+
+        .add-button:hover,
+        .submit-button:hover {
+            background: var(--primary-dark);
+        }
+
+        .add-button:disabled,
+        .submit-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .cart-panel {
+            position: sticky;
+            top: 18px;
+            padding: 21px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(20, 60, 48, .035);
+        }
+
+        .cart-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .cart-heading h2 {
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .cart-count {
+            display: inline-grid;
+            place-items: center;
+            min-width: 27px;
+            height: 27px;
+            padding: 0 7px;
+            color: var(--primary);
+            background: #e8f6f1;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .clear-cart {
+            padding: 5px 8px;
+            color: var(--danger);
+            background: #fff0ef;
+            border: 0;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cart-empty {
+            padding: 24px 10px;
+            color: var(--muted);
+            background: #f8faf9;
+            border-radius: 10px;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        .cart-line {
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-line-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .cart-line-detail {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .cart-line-controls {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 10px;
+        }
+
+        .quantity-button {
+            width: 27px;
+            height: 27px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            background: #edf4f1;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .quantity-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .quantity-value {
+            min-width: 20px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .remove-button {
+            margin-left: auto;
+            padding: 5px 7px;
+            color: var(--danger);
+            background: transparent;
+            border: 0;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 18px;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .checkout {
+            margin-top: 22px;
+            padding-top: 19px;
+            border-top: 1px solid var(--border);
+        }
+
+        .checkout h3 {
+            margin: 0 0 15px;
+            font-size: 16px;
+        }
+
+        .field {
+            margin-bottom: 13px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 11px;
+            color: #18332d;
+            background: white;
+            border: 1px solid #dce6e2;
+            border-radius: 8px;
+            outline-color: var(--primary);
+            font-size: 13px;
+        }
+
+        .field textarea {
+            min-height: 68px;
+            resize: vertical;
+        }
+
+        .required-note {
+            margin-top: 11px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .checkout-message {
+            display: none;
+            margin-top: 12px;
+            padding: 11px;
+            color: #a32929;
+            background: #fff0f0;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .checkout-message.visible {
+            display: block;
+        }
+
+        .footer {
+            padding: 25px 20px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 12px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .availability-badge {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 9px;
+            padding: 6px 10px;
+            color: #9f2525;
+            background: #fff0ef;
+            border: 1px solid #f3ceca;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .06em;
+        }
+
+        .add-button:disabled {
+            color: #66736e;
+            background: #e8eeeb;
+            border-color: #e8eeeb;
+            cursor: not-allowed;
+            opacity: 1;
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-image {
+                height: 195px;
+            }
+
+            .container {
+                width: min(100% - 22px, 1100px);
+                margin-top: 23px;
+            }
+
+            .header {
+                padding: 25px 17px;
+            }
+
+            .brand {
+                font-size: 21px;
+            }
+
+            .section-heading {
+                font-size: 22px;
+            }
+
+            .cart-panel {
+                padding: 17px;
+            }
+        }
+
+/* SMARTSERVE-IMAGE-LIGHTBOX */
+.product-image {
+    cursor: zoom-in;
+    transition: transform .2s ease, filter .2s ease;
+}
+
+.product-image:hover {
+    filter: brightness(.94);
+}
+
+.image-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(8, 20, 18, .88);
+    backdrop-filter: blur(5px);
+}
+
+.image-lightbox[hidden] {
+    display: none;
+}
+
+.image-lightbox-content {
+    position: relative;
+    max-width: min(950px, 100%);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.image-lightbox-image {
+    display: block;
+    max-width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, .4);
+}
+
+.image-lightbox-caption {
+    color: white;
+    text-align: center;
+    margin-top: 14px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.image-lightbox-close {
+    position: absolute;
+    top: -17px;
+    right: -17px;
+    width: 42px;
+    height: 42px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #103b38;
+    color: white;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.image-lightbox-close:hover {
+    background: #168653;
+}
+
+@media (max-width: 540px) {
+    .image-lightbox {
+        padding: 14px;
+    }
+
+    .image-lightbox-image {
+        max-height: 75vh;
+    }
+
+    .image-lightbox-close {
+        top: -12px;
+        right: -8px;
+    }
+}
+</style>
+
+<style>
+/* SMARTSERVE-QR-CHECKOUT-SCROLL */
+.cart-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.cart-panel .cart-heading {
+    flex: 0 0 auto;
+}
+
+.cart-panel #cart-items {
+    flex: 1 1 auto;
+    min-height: 70px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.cart-panel .total-row {
+    flex: 0 0 auto;
+}
+
+.cart-panel .checkout {
+    flex: 0 1 52%;
+    min-height: 190px;
+    max-height: 52%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.cart-panel .submit-button {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+}
+
+@media (min-width: 761px) {
+    .cart-panel {
+        position: sticky;
+        top: 18px;
+        height: calc(100vh - 36px);
+        max-height: 900px;
+        min-height: 420px;
+    }
+}
+
+@media (max-width: 760px) {
+    .cart-panel {
+        position: static;
+        height: auto;
+        max-height: 76vh;
+        min-height: 360px;
+    }
+
+    .cart-panel .checkout {
+        flex-basis: 52%;
+        max-height: 52%;
+    }
+}
+</style>
+
+
+<style>
+.qr-menu-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.qr-menu-group {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    overflow: hidden;
+}
+.qr-menu-group summary {
+    padding: 18px 20px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 800;
+    color: #18332d;
+    background: #f2faf7;
+    list-style: none;
+}
+.qr-menu-group summary::-webkit-details-marker {
+    display: none;
+}
+.qr-menu-group summary::after {
+    content: "+";
+    float: right;
+    font-size: 20px;
+}
+.qr-menu-group[open] summary::after {
+    content: "-";
+}
+.qr-menu-group-content {
+    padding: 16px;
+}
+.qr-menu-group .menu-grid {
+    margin: 0;
+}
+</style>
+
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="brand">
+                {{ organization.business_name|default:organization.name }}
+            </div>
+
+            <div class="branch">{{ branch.name }}</div>
+
+            <div class="header-note">
+                Welcome! Browse our menu, customize your meals and place your order.
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if error %}
+            <div class="error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <h1 class="section-heading">Our Menu</h1>
+        <p class="muted">
+            Choose your meals, select your package sizes and customize them before ordering.
+        </p>
+
+        <div class="layout">
+            <section aria-label="Available menu items">
+                {% if items %}
+
+<div class="qr-menu-groups" id="qr-menu-groups">
+    <details class="qr-menu-group" name="qr-menu-group" open>
+        <summary>Ghanaian Food</summary>
+        <div class="qr-menu-group-content">
+            <div class="menu-grid" id="qr-ghanaian-menu"></div>
+        </div>
+    </details>
+    <details class="qr-menu-group" name="qr-menu-group">
+        <summary>Nigerian Food</summary>
+        <div class="qr-menu-group-content">
+            <div class="menu-grid" id="qr-nigerian-menu"></div>
+        </div>
+    </details>
+    <details class="qr-menu-group" name="qr-menu-group">
+        <summary>Drinks</summary>
+        <div class="qr-menu-group-content">
+            <div class="menu-grid" id="qr-drinks-menu"></div>
+        </div>
+    </details>
+</div>
+<div class="menu-grid" id="qr-menu-source">
+                        {% for item in items %}
+                            <article
+                                class="product"
+                                data-product-id="{{ item.pk }}"
+                                data-available="{{ item.qr_is_available|yesno:'true,false' }}"
+                                data-is-drink="{% if item.category.name|lower == 'drinks & beverages' %}true{% else %}false{% endif %}"
+                                data-price="{{ item.qr_single_price }}"
+                            >
+                                {% if item.image_url %}
+                                    <img
+                                        class="product-image"
+                                        src="{{ item.image_url }}"
+                                        alt="{{ item.name }}"
+                                        loading="lazy"
+                                    >
+                                {% else %}
+                                    <div class="image-placeholder" aria-hidden="true">ðŸ½</div>
+                                {% endif %}
+
+                                <div class="product-content">
+                                    <div class="category">{{ item.category.name }}</div>
+
+                                    {% if not item.qr_is_available %}
+                                        <div class="availability-badge" role="status">SOLD OUT</div>
+                                    {% endif %}
+
+                                    <h3>{{ item.name }}</h3>
+
+                                    <div class="description">
+                                        {{ item.description|default:"Freshly prepared for you." }}
+                                    </div>
+
+                                    {% if item.category.name|lower == "drinks & beverages" %}
+                                        <div class="single-product-price">
+                                            Selling price:
+                                            <strong>{{ branch.organization.currency|default:'GHC' }} {{ item.qr_single_price|floatformat:2 }}</strong>
+                                        </div>
+
+                                        {% if item.qr_single_price <= 0 %}
+                                            <div class="package-unavailable">
+                                                This drink has not been priced yet.
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="package-selector">
+                                            <span class="package-selector-title">
+                                                Choose package size
+                                            </span>
+
+                                            <div class="package-options">
+                                                <label class="package-option">
+                                                    <input
+                                                        type="radio"
+                                                        class="package-size-option"
+                                                        name="package-{{ item.pk }}"
+                                                        value="SINGLE"
+                                                        data-package-size="SINGLE"
+                                                        data-price="{{ item.qr_single_price }}"
+                                                        {% if item.qr_single_price > 0 %}checked{% else %}disabled{% endif %}
+                                                        {% if not item.qr_is_available %}disabled{% endif %}
+                                                    >
+                                                    <span class="package-option-content">
+                                                        <span class="package-option-name">Single</span>
+                                                        <span class="package-option-price">{{ branch.organization.currency|default:'GHC' }} {{ item.qr_single_price|floatformat:2 }}</span>
+                                                    </span>
+                                                </label>
+
+                                                <label class="package-option">
+                                                    <input
+                                                        type="radio"
+                                                        class="package-size-option"
+                                                        name="package-{{ item.pk }}"
+                                                        value="MEDIUM"
+                                                        data-package-size="MEDIUM"
+                                                        data-price="{{ item.qr_medium_price }}"
+                                                        {% if item.qr_single_price <= 0 and item.qr_medium_price > 0 %}checked{% endif %}
+                                                        {% if item.qr_medium_price <= 0 or not item.qr_is_available %}disabled{% endif %}
+                                                    >
+                                                    <span class="package-option-content">
+                                                        <span class="package-option-name">Medium</span>
+                                                        <span class="package-option-price">{{ branch.organization.currency|default:'GHC' }} {{ item.qr_medium_price|floatformat:2 }}</span>
+                                                    </span>
+                                                </label>
+
+                                                <label class="package-option">
+                                                    <input
+                                                        type="radio"
+                                                        class="package-size-option"
+                                                        name="package-{{ item.pk }}"
+                                                        value="FAMILY"
+                                                        data-package-size="FAMILY"
+                                                        data-price="{{ item.qr_family_price }}"
+                                                        {% if item.qr_single_price <= 0 and item.qr_medium_price <= 0 and item.qr_family_price > 0 %}checked{% endif %}
+                                                        {% if item.qr_family_price <= 0 or not item.qr_is_available %}disabled{% endif %}
+                                                    >
+                                                    <span class="package-option-content">
+                                                        <span class="package-option-name">Family</span>
+                                                        <span class="package-option-price">{{ branch.organization.currency|default:'GHC' }} {{ item.qr_family_price|floatformat:2 }}</span>
+                                                    </span>
+                                                </label>
+                                            </div>
+
+                                            {% if item.qr_single_price <= 0 and item.qr_medium_price <= 0 and item.qr_family_price <= 0 %}
+                                                <div class="package-unavailable">
+                                                    This item has not been priced yet.
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+
+                                    {% for group in item.qr_modifier_groups %}
+                                        <fieldset
+                                            class="modifier-group"
+                                            data-group-id="{{ group.pk }}"
+                                            data-min="{{ group.min_selections }}"
+                                            data-max="{{ group.max_selections }}"
+                                        >
+                                            <legend>{{ group.name }}</legend>
+
+                                            <div class="modifier-hint">
+                                                {% if group.min_selections == group.max_selections %}
+                                                    Select exactly {{ group.min_selections }} option{{ group.min_selections|pluralize }}.
+                                                {% elif group.min_selections == 0 %}
+                                                    Select up to {{ group.max_selections }} option{{ group.max_selections|pluralize }}.
+                                                {% else %}
+                                                    Select {{ group.min_selections }} to {{ group.max_selections }} options.
+                                                {% endif %}
+                                            </div>
+
+                                            {% for option in group.options.all %}
+                                                <div class="modifier-option">
+                                                    <label>
+                                                        <input
+                                                            type="checkbox"
+                                                            class="modifier-checkbox"
+                                                            data-option-id="{{ option.pk }}"
+                                                            data-group-id="{{ group.pk }}"
+                                                            data-price="{{ option.price_adjustment }}"
+                                                            {% if not item.qr_is_available %}disabled{% endif %}
+                                                        >
+
+                                                        {{ option.name }}
+                                                    </label>
+
+                                                    <span class="modifier-option-price">
+                                                        {% if option.price_adjustment > 0 %}
+                                                            +{{ branch.organization.currency|default:'GHC' }} {{ option.price_adjustment|floatformat:2 }}
+                                                        {% else %}
+                                                            Included
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+                                            {% empty %}
+                                                <div class="muted">
+                                                    No options currently available.
+                                                </div>
+                                            {% endfor %}
+                                        </fieldset>
+                                    {% endfor %}
+
+                                    <textarea
+                                        class="instructions"
+                                        rows="2"
+                                        maxlength="2000"
+                                        placeholder="Special instructions (optional)"
+                                        aria-label="Special instructions for {{ item.name }}"
+                                        {% if not item.qr_is_available %}disabled{% endif %}
+                                    ></textarea>
+
+                                    <button
+                                        type="button"
+                                        class="add-button"
+                                        {% if not item.qr_is_available %}disabled{% endif %}
+                                    >
+                                        {% if item.qr_is_available %}
+                                            Add to order
+                                        {% else %}
+                                            Sold out
+                                        {% endif %}
+                                    </button>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="product product-content">
+                        This branch has no available menu items at the moment.
+                    </div>
+                {% endif %}
+            </section>
+
+            <aside class="cart-panel" aria-label="Your order">
+                <div class="cart-heading">
+                    <h2>Your Order</h2>
+                    <span class="cart-count" id="cart-count">0</span>
+                </div>
+
+                <div id="cart-items" aria-live="polite">
+                    <div class="cart-empty">
+                        Your cart is empty.
+                        <br>
+                        Add meals from the menu to get started.
+                    </div>
+                </div>
+
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <span id="cart-total">{{ branch.organization.currency|default:'GHC' }} 0.00</span>
+                </div>
+
+                <form
+                    class="checkout"
+                    id="checkout-form"
+                    method="post"
+                    action=""
+                >
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="idempotency_key"
+                        value="{{ idempotency_key }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="cart"
+                        id="cart-payload"
+                    >
+
+                    <h3>Customer details</h3>
+
+                    <div class="field">
+                        <label for="order_type">Order type *</label>
+                        <select name="order_type" id="order_type" required>
+                            <option value="TAKEAWAY"
+                                {% if form_data.order_type == "TAKEAWAY" or not form_data.order_type %}selected{% endif %}>
+                                Takeaway
+                            </option>
+                            <option value="DINE_IN"
+                                {% if form_data.order_type == "DINE_IN" %}selected{% endif %}>
+                                Dine in
+                            </option>
+                            <option value="DELIVERY"
+                                {% if form_data.order_type == "DELIVERY" %}selected{% endif %}>
+                                Delivery
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="customer_name">Your name *</label>
+                        <input
+                            id="customer_name"
+                            name="customer_name"
+                            maxlength="150"
+                            autocomplete="name"
+                            value="{{ form_data.customer_name|default:'' }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="customer_phone">Phone number *</label>
+                        <input
+                            id="customer_phone"
+                            name="customer_phone"
+                            type="tel"
+                            maxlength="30"
+                            autocomplete="tel"
+                            value="{{ form_data.customer_phone|default:'' }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="customer_email">Email (optional)</label>
+                        <input
+                            id="customer_email"
+                            name="customer_email"
+                            type="email"
+                            maxlength="254"
+                            autocomplete="email"
+                            value="{{ form_data.customer_email|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="field" id="table-field" hidden>
+                        <label for="table_number">Table number *</label>
+                        <input
+                            id="table_number"
+                            name="table_number"
+                            maxlength="30"
+                            value="{{ form_data.table_number|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="field" id="delivery-field" hidden>
+                        <label for="delivery_address">Delivery address *</label>
+                        <textarea
+                            id="delivery_address"
+                            name="delivery_address"
+                            maxlength="2000"
+                            autocomplete="street-address"
+                        >{{ form_data.delivery_address|default:'' }}</textarea>
+                    </div>
+
+                    <div class="field" id="delivery-notes-field" hidden>
+                        <label for="delivery_notes">Delivery instructions</label>
+                        <textarea
+                            id="delivery_notes"
+                            name="delivery_notes"
+                            maxlength="2000"
+                        >{{ form_data.delivery_notes|default:'' }}</textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="notes">Order notes (optional)</label>
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            maxlength="2000"
+                        >{{ form_data.notes|default:'' }}</textarea>
+                    </div>
+
+                    <div
+                        class="checkout-message"
+                        id="checkout-message"
+                        role="alert"
+                    ></div>
+
+                    <button
+                        class="submit-button"
+                        id="submit-button"
+                        type="submit"
+                    >
+                        Place order
+                    </button>
+
+                    <p class="required-note">
+                        Your order will be sent to the restaurant for processing.
+                        Payment arrangements will be confirmed by the restaurant.
+                    </p>
+                </form>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="footer">
+        Powered by SmartServe
+    </footer>
+
+    <script>
+        (() => {
+            "use strict";
+
+            const MAX_QUANTITY = 500;
+            const MAX_CART_LINES = 50;
+
+            const cart = [];
+
+            const cartItems = document.getElementById("cart-items");
+            const cartTotal = document.getElementById("cart-total");
+            const cartCount = document.getElementById("cart-count");
+            const cartPayload = document.getElementById("cart-payload");
+            const checkoutForm = document.getElementById("checkout-form");
+            const orderType = document.getElementById("order_type");
+            const submitButton = document.getElementById("submit-button");
+            const checkoutMessage = document.getElementById("checkout-message");
+
+            let submitting = false;
+
+            const money = (value) =>
+                "{{ branch.organization.currency|default:'GHC' }} " + Number(value).toFixed(2);
+
+            function showCheckoutMessage(message) {
+                checkoutMessage.textContent = message;
+                checkoutMessage.classList.add("visible");
+            }
+
+            function clearCheckoutMessage() {
+                checkoutMessage.textContent = "";
+                checkoutMessage.classList.remove("visible");
+            }
+
+            function updateOrderTypeFields() {
+                const type = orderType.value;
+
+                const tableField = document.getElementById("table-field");
+                const deliveryField = document.getElementById("delivery-field");
+                const deliveryNotesField = document.getElementById("delivery-notes-field");
+
+                const tableNumber = document.getElementById("table_number");
+                const deliveryAddress = document.getElementById("delivery_address");
+
+                tableField.hidden = type !== "DINE_IN";
+                deliveryField.hidden = type !== "DELIVERY";
+                deliveryNotesField.hidden = type !== "DELIVERY";
+
+                tableNumber.required = type === "DINE_IN";
+                deliveryAddress.required = type === "DELIVERY";
+            }
+
+            orderType.addEventListener("change", updateOrderTypeFields);
+            updateOrderTypeFields();
+
+            function calculateLine(line) {
+                return (
+                    Number(line.unit_price) +
+                    Number(line.modifier_total)
+                ) * line.quantity;
+            }
+
+            function getCartQuantity() {
+                return cart.reduce(
+                    (total, line) => total + line.quantity,
+                    0
+                );
+            }
+
+            function createElement(tag, className, text) {
+                const element = document.createElement(tag);
+
+                if (className) {
+                    element.className = className;
+                }
+
+                if (text !== undefined) {
+                    element.textContent = text;
+                }
+
+                return element;
+            }
+
+            function updateCartPayload() {
+                cartPayload.value = JSON.stringify(
+                    cart.map((line) => ({
+                        menu_item_id: line.menu_item_id,
+                        package_size: line.package_size,
+                        quantity: line.quantity,
+                        modifier_option_ids: line.modifier_option_ids,
+                        special_instructions: line.special_instructions,
+                    }))
+                );
+            }
+
+            function renderCart() {
+                cartItems.replaceChildren();
+
+                if (cart.length === 0) {
+                    cartItems.appendChild(
+                        createElement(
+                            "div",
+                            "cart-empty",
+                            "Your cart is empty. Add meals from the menu to get started."
+                        )
+                    );
+                }
+
+                let total = 0;
+
+                cart.forEach((line, index) => {
+                    const lineTotal = calculateLine(line);
+                    total += lineTotal;
+
+                    const wrapper = createElement("div", "cart-line");
+
+                    const top = createElement("div", "cart-line-top");
+
+                    top.append(
+                        createElement("span", "", line.name),
+                        createElement("span", "", money(lineTotal))
+                    );
+
+                    wrapper.appendChild(top);
+
+                    if (!line.is_drink) {
+                        wrapper.appendChild(
+                            createElement(
+                                "div",
+                                "cart-line-detail",
+                                "Package: " + line.package_label
+                            )
+                        );
+                    }
+
+                    if (line.modifier_names.length > 0) {
+                        wrapper.appendChild(
+                            createElement(
+                                "div",
+                                "cart-line-detail",
+                                "Extras: " + line.modifier_names.join(", ")
+                            )
+                        );
+                    }
+
+                    if (line.special_instructions) {
+                        wrapper.appendChild(
+                            createElement(
+                                "div",
+                                "cart-line-detail",
+                                "Instructions: " + line.special_instructions
+                            )
+                        );
+                    }
+
+                    wrapper.appendChild(
+                        createElement(
+                            "div",
+                            "cart-line-detail",
+                            money(line.unit_price) + (line.is_drink ? " each" : " per package")
+                        )
+                    );
+
+                    const controls = createElement(
+                        "div",
+                        "cart-line-controls"
+                    );
+
+                    const decrease = createElement(
+                        "button",
+                        "quantity-button",
+                        "-"
+                    );
+
+                    decrease.type = "button";
+                    decrease.setAttribute(
+                        "aria-label",
+                        "Decrease quantity of " + line.name + " " + line.package_label
+                    );
+
+                    decrease.addEventListener("click", () => {
+                        line.quantity -= 1;
+
+                        if (line.quantity <= 0) {
+                            cart.splice(index, 1);
+                        }
+
+                        renderCart();
+                    });
+
+                    const quantity = createElement(
+                        "span",
+                        "quantity-value",
+                        String(line.quantity)
+                    );
+
+                    const increase = createElement(
+                        "button",
+                        "quantity-button",
+                        "+"
+                    );
+
+                    increase.type = "button";
+                    increase.disabled = line.quantity >= MAX_QUANTITY;
+
+                    increase.setAttribute(
+                        "aria-label",
+                        "Increase quantity of " + line.name + " " + line.package_label
+                    );
+
+                    increase.addEventListener("click", () => {
+                        if (line.quantity < MAX_QUANTITY) {
+                            line.quantity += 1;
+                            renderCart();
+                        }
+                    });
+
+                    const remove = createElement(
+                        "button",
+                        "remove-button",
+                        "Remove"
+                    );
+
+                    remove.type = "button";
+
+                    remove.addEventListener("click", () => {
+                        cart.splice(index, 1);
+                        renderCart();
+                    });
+
+                    controls.append(
+                        decrease,
+                        quantity,
+                        increase,
+                        remove
+                    );
+
+                    wrapper.appendChild(controls);
+                    cartItems.appendChild(wrapper);
+                });
+
+                cartTotal.textContent = money(total);
+                cartCount.textContent = String(getCartQuantity());
+
+                updateCartPayload();
+            }
+
+            function validateModifierGroups(product, selected) {
+                const groups = Array.from(
+                    product.querySelectorAll(".modifier-group")
+                );
+
+                for (const group of groups) {
+                    const groupId = group.dataset.groupId;
+                    const minimum = Number(group.dataset.min);
+                    const maximum = Number(group.dataset.max);
+
+                    const count = selected.filter(
+                        (checkbox) =>
+                            checkbox.dataset.groupId === groupId
+                    ).length;
+
+                    if (count < minimum || count > maximum) {
+                        const legend = group.querySelector("legend");
+
+                        showCheckoutMessage(
+                            `Please select between ${minimum} and ${maximum} options for ${legend.textContent}.`
+                        );
+
+                        group.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            document.querySelectorAll(".product[data-product-id]").forEach((product) => {
+                const button = product.querySelector(".add-button");
+
+                if (!button) return;
+
+                button.addEventListener("click", () => {
+                    if (
+                        button.disabled ||
+                        product.dataset.available !== "true"
+                    ) {
+                        return;
+                    }
+
+                    clearCheckoutMessage();
+
+                    const isDrink = product.dataset.isDrink === "true";
+                    const packageInput = product.querySelector(
+                        ".package-size-option:checked"
+                    );
+
+                    let packageSize = "";
+                    let packageLabel = "";
+                    let unitPrice = Number(product.dataset.price);
+
+                    if (!isDrink) {
+                        if (!packageInput || packageInput.disabled) {
+                            showCheckoutMessage(
+                                "Please select a package size with an available price."
+                            );
+                            return;
+                        }
+
+                        packageSize = packageInput.dataset.packageSize;
+                        packageLabel = packageInput
+                            .closest(".package-option")
+                            .querySelector(".package-option-name")
+                            .textContent.trim();
+
+                        unitPrice = Number(packageInput.dataset.price);
+                    } else if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+                        showCheckoutMessage(
+                            "This drink has not been assigned a selling price."
+                        );
+                        return;
+                    }
+
+                    const selected = Array.from(
+                        product.querySelectorAll(".modifier-checkbox:checked")
+                    );
+
+                    if (!validateModifierGroups(product, selected)) {
+                        return;
+                    }
+
+                    if (cart.length >= MAX_CART_LINES) {
+                        showCheckoutMessage(
+                            "Your order has reached the maximum number of different items. Please remove an item before adding another."
+                        );
+
+                        return;
+                    }
+
+                    const modifierIds = selected.map(
+                        (checkbox) => Number(checkbox.dataset.optionId)
+                    );
+
+                    const modifierNames = selected.map(
+                        (checkbox) => {
+                            return checkbox.closest("label").textContent.trim();
+                        }
+                    );
+
+                    const modifierTotal = selected.reduce(
+                        (sum, checkbox) => {
+                            return sum + Number(checkbox.dataset.price);
+                        },
+                        0
+                    );
+
+                    const itemId = Number(product.dataset.productId);
+                    const name = product.querySelector("h3").textContent.trim();
+
+                    const instructions = product.querySelector(
+                        ".instructions"
+                    ).value.trim();
+
+                    if (
+                        !Number.isFinite(unitPrice) ||
+                        unitPrice <= 0 ||
+                        !Number.isFinite(modifierTotal) ||
+                        modifierTotal < 0
+                    ) {
+                        showCheckoutMessage(
+                            "We could not read this package price. Please refresh the menu and try again."
+                        );
+
+                        return;
+                    }
+
+                    cart.push({
+                        menu_item_id: itemId,
+                        name,
+                        package_size: packageSize,
+                        package_label: packageLabel,
+                        is_drink: isDrink,
+                        unit_price: unitPrice,
+                        quantity: 1,
+                        modifier_option_ids: modifierIds,
+                        modifier_names: modifierNames,
+                        modifier_total: modifierTotal,
+                        special_instructions: instructions,
+                    });
+
+                    selected.forEach((checkbox) => {
+                        checkbox.checked = false;
+                    });
+
+                    product.querySelector(".instructions").value = "";
+
+                    renderCart();
+
+                    button.textContent = "Added to order";
+
+                    window.setTimeout(() => {
+                        button.textContent = "Add to order";
+                    }, 1200);
+                });
+            });
+
+            const clearButton = createElement(
+                "button",
+                "clear-cart",
+                "Clear order"
+            );
+
+            clearButton.type = "button";
+
+            clearButton.addEventListener("click", () => {
+                cart.length = 0;
+                renderCart();
+                clearCheckoutMessage();
+            });
+
+            document.querySelector(".cart-heading").appendChild(clearButton);
+
+            checkoutForm.addEventListener("submit", (event) => {
+                clearCheckoutMessage();
+
+                if (submitting) {
+                    event.preventDefault();
+                    return;
+                }
+
+                if (cart.length === 0) {
+                    event.preventDefault();
+
+                    showCheckoutMessage(
+                        "Please add at least one item to your order."
+                    );
+
+                    return;
+                }
+
+                if (cart.length > MAX_CART_LINES) {
+                    event.preventDefault();
+
+                    showCheckoutMessage(
+                        "Your order contains too many different items."
+                    );
+
+                    return;
+                }
+
+                const invalidQuantity = cart.some(
+                    (line) =>
+                        !Number.isInteger(line.quantity) ||
+                        line.quantity < 1 ||
+                        line.quantity > MAX_QUANTITY
+                );
+
+                if (invalidQuantity) {
+                    event.preventDefault();
+
+                    showCheckoutMessage(
+                        "One or more item quantities are invalid. Please review your order."
+                    );
+
+                    return;
+                }
+
+                const invalidPackage = cart.some(
+                    (line) =>
+                        line.is_drink
+                            ? line.package_size !== ""
+                            : !["SINGLE", "MEDIUM", "FAMILY"].includes(line.package_size)
+                );
+
+                if (invalidPackage) {
+                    event.preventDefault();
+
+                    showCheckoutMessage(
+                        "One or more items have an invalid package selection."
+                    );
+
+                    return;
+                }
+
+                updateCartPayload();
+
+                submitting = true;
+                submitButton.disabled = true;
+                submitButton.textContent = "Submitting your order...";
+            });
+
+
+            // SMARTSERVE-IMAGE-LIGHTBOX
+            const lightbox = document.createElement("div");
+            lightbox.className = "image-lightbox";
+            lightbox.hidden = true;
+            lightbox.setAttribute("role", "dialog");
+            lightbox.setAttribute("aria-modal", "true");
+            lightbox.setAttribute("aria-label", "Expanded menu item image");
+
+            const lightboxContent = document.createElement("div");
+            lightboxContent.className = "image-lightbox-content";
+
+            const lightboxClose = document.createElement("button");
+            lightboxClose.type = "button";
+            lightboxClose.className = "image-lightbox-close";
+            lightboxClose.textContent = "×";
+            lightboxClose.setAttribute("aria-label", "Close image preview");
+
+            const lightboxImage = document.createElement("img");
+            lightboxImage.className = "image-lightbox-image";
+            lightboxImage.alt = "";
+
+            const lightboxCaption = document.createElement("div");
+            lightboxCaption.className = "image-lightbox-caption";
+
+            lightboxContent.append(
+                lightboxClose,
+                lightboxImage,
+                lightboxCaption
+            );
+
+            lightbox.appendChild(lightboxContent);
+            document.body.appendChild(lightbox);
+
+            let previousFocus = null;
+
+            function closeImageLightbox() {
+                lightbox.hidden = true;
+                lightboxImage.removeAttribute("src");
+
+                if (previousFocus) {
+                    previousFocus.focus();
+                    previousFocus = null;
+                }
+            }
+
+            function openImageLightbox(image) {
+                previousFocus = image;
+
+                lightboxImage.src = image.currentSrc || image.src;
+                lightboxImage.alt = image.alt || "Menu item";
+                lightboxCaption.textContent = image.alt || "Menu item";
+
+                lightbox.hidden = false;
+                lightboxClose.focus();
+            }
+
+            document.querySelectorAll(".product-image").forEach((image) => {
+                image.style.cursor = "zoom-in";
+                image.setAttribute("tabindex", "0");
+                image.setAttribute("role", "button");
+                image.setAttribute(
+                    "aria-label",
+                    "Enlarge image of " + (image.alt || "menu item")
+                );
+
+                image.addEventListener("click", () => {
+                    openImageLightbox(image);
+                });
+
+                image.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        openImageLightbox(image);
+                    }
+                });
+            });
+
+            lightboxClose.addEventListener("click", closeImageLightbox);
+
+            lightbox.addEventListener("click", (event) => {
+                if (event.target === lightbox) {
+                    closeImageLightbox();
+                }
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && !lightbox.hidden) {
+                    closeImageLightbox();
+                }
+            });
+
+            renderCart();
+        })();
+    </script>
+
+<script>
+(() => {
+    const source = document.getElementById("qr-menu-source");
+    if (!source) return;
+
+    const ghanaian = document.getElementById("qr-ghanaian-menu");
+    const nigerian = document.getElementById("qr-nigerian-menu");
+    const drinks = document.getElementById("qr-drinks-menu");
+
+    const nigerianNames = new Set([
+        "Nigerian Party Jollof",
+        "Moi Moi",
+        "Nigerian Pepper Soup",
+        "Efo Riro & Swallow",
+        "Egusi Soup & Pounded Yam"
+    ]);
+
+    source.querySelectorAll(".product[data-product-id]").forEach(product => {
+        const category = (
+            product.querySelector(".category")?.textContent || ""
+        ).trim().toLowerCase();
+
+        const name = (
+            product.querySelector("h3")?.textContent || ""
+        ).trim();
+
+        if (
+            product.dataset.isDrink === "true" ||
+            category === "drinks & beverages"
+        ) {
+            drinks.appendChild(product);
+        } else if (
+            category === "nigerian meals" ||
+            nigerianNames.has(name)
+        ) {
+            nigerian.appendChild(product);
+        } else {
+            ghanaian.appendChild(product);
+        }
+    });
+
+    source.remove();
+})();
+</script>
+
+</body>
+</html>

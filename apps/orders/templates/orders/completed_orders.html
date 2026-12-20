@@ -1,0 +1,203 @@
+{% extends "restaurants/base.html" %}
+
+{% block title %}Completed Orders | {{ organization.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .history-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .history-heading h1 {
+        margin: 0 0 5px;
+        font-size: 24px;
+    }
+
+    .history-heading p {
+        margin: 0;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .history-panel {
+        padding: 18px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+
+    .history-filter {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .history-filter select {
+        max-width: 280px;
+    }
+
+    .history-table-wrap {
+        overflow-x: auto;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+    }
+
+    .history-table th,
+    .history-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #edf0f2;
+        text-align: left;
+        font-size: 12px;
+        vertical-align: top;
+    }
+
+    .history-table th {
+        color: #64748b;
+        font-size: 10px;
+        text-transform: uppercase;
+    }
+
+    .history-order-link {
+        color: #0f766e;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .history-order-link:hover {
+        text-decoration: underline;
+    }
+
+    .history-muted {
+        display: block;
+        margin-top: 4px;
+        color: #64748b;
+        font-size: 10px;
+    }
+
+    .history-status {
+        display: inline-block;
+        padding: 5px 8px;
+        border-radius: 20px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .history-empty {
+        padding: 35px 12px;
+        color: #64748b;
+        text-align: center;
+        font-size: 12px;
+    }
+
+    .history-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    @media(max-width: 650px) {
+        .history-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="history-heading">
+    <div>
+        <h1>Completed orders</h1>
+        <p>Orders that have been collected, served, or delivered.</p>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'orders:kitchen_display' organization.pk %}{% if selected_branch %}?branch={{ selected_branch.pk }}{% endif %}">
+        Back to Kitchen Display
+    </a>
+</div>
+
+<section class="history-panel">
+    <form method="get" class="history-filter">
+        <label for="history-branch" style="font-size:11px;font-weight:700;">Branch</label>
+        <select id="history-branch" name="branch" onchange="this.form.submit()">
+            <option value="">All accessible branches</option>
+            {% for branch in branches %}
+                <option value="{{ branch.pk }}" {% if selected_branch.pk == branch.pk %}selected{% endif %}>
+                    {{ branch.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if completed_orders %}
+        <div class="history-table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Branch</th>
+                        <th>Customer / Service</th>
+                        <th>Food total</th>
+                        <th>Payment</th>
+                        <th>Completed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in completed_orders %}
+                        <tr>
+                            <td>
+                                <strong>#{{ order.pk }}</strong>
+                                <span class="history-muted">{{ order.order_number }}</span>
+                            </td>
+                            <td>{{ order.branch.name }}</td>
+                            <td>
+                                {{ order.customer_name|default:"Walk-in customer" }}
+                                <span class="history-muted">{{ order.get_order_type_display }}</span>
+                                {% if order.order_type == "DELIVERY" %}
+                                    <span class="history-muted">{{ order.delivery_address }}</span>
+                                {% elif order.table_number %}
+                                    <span class="history-muted">Table {{ order.table_number }}</span>
+                                {% endif %}
+                            </td>
+                            <td>GH₵ {{ order.total_amount|floatformat:2 }}</td>
+                            <td>{{ order.get_payment_status_display }}</td>
+                            <td>
+                                <span class="history-status">Completed</span>
+                                <span class="history-muted">{{ order.completed_at|date:"d M Y, H:i" }}</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <div class="history-pagination">
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <div style="display:flex;gap:8px;">
+                    {% if page_obj.has_previous %}
+                        <a class="btn btn-secondary" href="?{% if selected_branch %}branch={{ selected_branch.pk }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a class="btn btn-secondary" href="?{% if selected_branch %}branch={{ selected_branch.pk }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="history-empty">No completed orders have been recorded yet.</div>
+    {% endif %}
+</section>
+{% endblock %}

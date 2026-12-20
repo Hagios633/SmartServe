@@ -1,0 +1,212 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Confirm Organization Reset | SmartServe{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Confirm Permanent Organization Reset</h1>
+        <p class="subtitle">
+            Software Owner authorization required.
+        </p>
+    </div>
+
+    <a href="{% url 'platform_admin:organizations' %}"
+       class="btn btn-secondary">
+        Back to Organizations
+    </a>
+</div>
+
+<div class="panel"
+     style="border:1px solid #A84F32;border-left:5px solid #A84F32;">
+
+    <h2 style="color:#A84F32;margin-top:0;">
+        Permanent deletion
+    </h2>
+
+    <p>
+        You are preparing to permanently remove this organization
+        and its organization-specific operational records.
+    </p>
+
+    <h3>{{ organization.name }}</h3>
+
+    <p><strong>Organization ID:</strong> {{ organization.pk }}</p>
+
+    <p>
+        <strong>Business name:</strong>
+        {{ organization.business_name|default:"—" }}
+    </p>
+
+    <p>
+        <strong>Organization email:</strong>
+        {{ organization.email|default:"—" }}
+    </p>
+
+    <p>
+        <strong>Country:</strong> {{ organization.country_code }}
+    </p>
+
+    <p>
+        <strong>Currency:</strong> {{ organization.currency }}
+    </p>
+
+    <p style="color:#A84F32;font-weight:600;">
+        This operation cannot be undone.
+    </p>
+</div>
+
+<div class="panel">
+    <h2>Records included in this deletion</h2>
+
+    <div class="table-wrap">
+        <table>
+            <tbody>
+                <tr>
+                    <th>Branches</th>
+                    <td>{{ preview.branches }}</td>
+                </tr>
+                <tr>
+                    <th>Orders</th>
+                    <td>{{ preview.orders }}</td>
+                </tr>
+                <tr>
+                    <th>Subscriptions</th>
+                    <td>{{ preview.subscriptions }}</td>
+                </tr>
+                <tr>
+                    <th>Subscription payments</th>
+                    <td>{{ preview.subscription_payments }}</td>
+                </tr>
+                <tr>
+                    <th>Menu items belonging to this organization</th>
+                    <td>{{ preview.menu_items }}</td>
+                </tr>
+                <tr>
+                    <th>Menu categories belonging to this organization</th>
+                    <td>{{ preview.menu_categories }}</td>
+                </tr>
+                <tr>
+                    <th>Branch menu assignments</th>
+                    <td>{{ preview.branch_menu_items }}</td>
+                </tr>
+                <tr>
+                    <th>WhatsApp integrations</th>
+                    <td>{{ preview.whatsapp_integrations }}</td>
+                </tr>
+                <tr>
+                    <th>WhatsApp messages</th>
+                    <td>{{ preview.whatsapp_messages }}</td>
+                </tr>
+                <tr>
+                    <th>Memberships</th>
+                    <td>{{ preview.memberships }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>What this operation preserves</h2>
+
+    <ul>
+        <li>SmartServe application code and installed applications.</li>
+        <li>Platform Owner account and platform administration.</li>
+        <li>Subscription plans and Paystack integration settings.</li>
+        <li>Menu-management pages and application routes.</li>
+        <li>Public menu and QR-ordering application functionality.</li>
+        <li>Permanent-deletion audit records.</li>
+    </ul>
+
+    <p>
+        Organization-specific menu records, branches and memberships
+        are removed. Existing branch-specific menu links and QR codes
+        may need to be generated again for the new organization.
+    </p>
+
+    <p>
+        Owner accounts are removed only when they are exclusive to the
+        deleted organization and have no protected surviving references.
+    </p>
+</div>
+
+<div class="panel">
+    <h2>Authorize deletion</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="margin-bottom:20px;">
+            <label for="confirm_name">
+                <strong>Type the exact organization name</strong>
+            </label>
+
+            <input
+                type="text"
+                id="confirm_name"
+                name="confirm_name"
+                required
+                autocomplete="off"
+                placeholder="{{ organization.name }}"
+                style="width:100%;margin-top:8px;"
+            >
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label for="reason">
+                <strong>Reason for permanent deletion</strong>
+            </label>
+
+            <textarea
+                id="reason"
+                name="reason"
+                rows="4"
+                minlength="15"
+                required
+                placeholder="Explain why this organization is being reset."
+                style="width:100%;margin-top:8px;"
+            ></textarea>
+        </div>
+
+        <div style="margin-bottom:22px;">
+            <label style="display:flex;gap:10px;align-items:flex-start;">
+                <input
+                    type="checkbox"
+                    name="confirm_deletion"
+                    value="yes"
+                    required
+                    style="margin-top:4px;"
+                >
+
+                <span>
+                    I understand that this permanently deletes the
+                    organization and its organization-specific records.
+                    I have reviewed the deletion preview and authorize
+                    this operation.
+                </span>
+            </label>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button
+                type="submit"
+                class="btn"
+                style="background:#A84F32;border-color:#A84F32;"
+            >
+                Permanently Delete Organization
+            </button>
+
+            <a
+                href="{% url 'platform_admin:organizations' %}"
+                class="btn btn-secondary"
+            >
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

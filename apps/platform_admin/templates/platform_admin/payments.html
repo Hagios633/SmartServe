@@ -1,0 +1,155 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Payments | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Payments</h1>
+        <p class="subtitle">
+            Review subscription payment records and verification status.
+        </p>
+    </div>
+
+    <a href="{% url 'platform_admin:payment_create' %}" class="btn">
+        + Create Payment
+    </a>
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Organization</th>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    <th>Status</th>
+                    <th>Customer email</th>
+                    <th>Recorded</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.subscription.organization.name }}</td>
+
+                        <td>{{ payment.subscription.plan.name }}</td>
+
+                        <td>
+                            {{ payment.amount|floatformat:2 }}
+                            {% if payment.currency == "GHS" %}
+                                GHC
+                            {% else %}
+                                {{ payment.currency }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ payment.get_payment_method_display }}</td>
+
+                        <td>{{ payment.reference|default:"—" }}</td>
+
+                        <td>
+                            <span class="status {{ payment.status }}">
+                                {{ payment.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if payment.customer_email_sent_at %}
+                                <span style="color:#26734D;font-weight:700;">
+                                    Sent
+                                </span>
+                            {% elif payment.status == "VERIFIED" %}
+                                <span style="color:#A84F32;font-weight:700;">
+                                    Pending retry
+                                </span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>{{ payment.created_at|date:"d M Y" }}</td>
+
+                        <td>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                                <a href="{% url 'platform_admin:payment_edit' payment.id %}" class="btn btn-secondary" style="padding:8px 12px;">Edit</a>
+
+                                {% if payment.status == "PENDING" %}
+
+                                    {% if payment.payment_method == "PAYSTACK" %}
+                                        <form method="POST"
+                                              action="{% url 'platform_admin:paystack_initialize' payment.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-secondary">
+                                                Open Paystack Checkout
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form method="POST"
+                                              action="{% url 'platform_admin:payment_verify' payment.id %}"
+                                              onsubmit="return confirm('Confirm that this payment has been received and verify it?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn" style="padding:8px 12px;">
+                                                Verify
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                    <form method="POST"
+                                          action="{% url 'platform_admin:payment_reject' payment.id %}"
+                                          onsubmit="return confirm('Are you sure you want to reject this payment?');">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="btn btn-secondary"
+                                                style="padding:8px 12px;">
+                                            Reject
+                                        </button>
+                                    </form>
+
+                                {% elif payment.status == "VERIFIED" %}
+
+                                    {% if not payment.customer_email_sent_at %}
+                                        <form method="POST"
+                                              action="{% url 'platform_admin:payment_verify' payment.id %}"
+                                              onsubmit="return confirm('Retry sending the customer confirmation and onboarding email? The payment will not be verified again or extended.');">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    class="btn"
+                                                    style="padding:8px 12px;background:#A84F32;">
+                                                Retry Email
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span style="color:#138653;font-weight:600;">
+                                            Payment Approved
+                                        </span>
+                                    {% endif %}
+
+                                {% elif payment.status == "REJECTED" %}
+                                    <span style="color:#A84F32;font-weight:600;">
+                                        Payment Rejected
+                                    </span>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="empty">
+                            No payment records found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

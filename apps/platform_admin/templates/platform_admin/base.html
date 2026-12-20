@@ -1,0 +1,468 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartServe Platform{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #183C32;
+            --ivory: #F5F0E6;
+            --gold: #B68A45;
+            --brown: #2B211D;
+            --white: #FFFCF7;
+            --terracotta: #A84F32;
+            --muted: #817A70;
+            --border: #E8E0D3;
+            --success: #26734D;
+            --danger: #A84F32;
+            --shadow: 0 8px 28px rgba(43,33,29,.06);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--ivory);
+            color: var(--brown);
+            font-family: "DM Sans", sans-serif;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 250px;
+            padding: 28px 18px;
+            background: var(--green);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            padding: 0 12px 30px;
+            border-bottom: 1px solid rgba(255,255,255,.13);
+        }
+
+        .brand-mark {
+            color: var(--gold);
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .brand-name {
+            font-family: "Playfair Display", serif;
+            font-size: 21px;
+            margin-top: 8px;
+        }
+
+        .brand-caption {
+            color: #C9C0AE;
+            font-size: 10px;
+            letter-spacing: 1.8px;
+            margin-top: 5px;
+        }
+
+        .nav-label {
+            color: #B7BBAE;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 28px 12px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 3px 0;
+            border-radius: 9px;
+            color: #E7E8DF;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255,255,255,.12);
+            color: #fff;
+        }
+
+        .nav-link.active {
+            border-left: 3px solid var(--gold);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid rgba(255,255,255,.13);
+            padding-top: 16px;
+        }
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar-label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .user-pill {
+            background: var(--ivory);
+            padding: 9px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .content {
+            padding: 34px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        h1, h2, h3, p { margin-top: 0; }
+
+        h1 {
+            font-family: "Playfair Display", serif;
+            font-size: 29px;
+            margin-bottom: 7px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card, .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card { padding: 21px; }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 29px;
+            font-weight: 800;
+            margin: 12px 0 5px;
+            color: var(--green);
+        }
+
+        .stat-note {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .panel {
+            padding: 23px;
+            margin-bottom: 22px;
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-heading h2 {
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 620px;
+        }
+
+        th {
+            text-align: left;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #F0EBE3;
+            font-size: 12px;
+        }
+
+        tr:last-child td { border-bottom: 0; }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #EEEAE2;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .status.ACTIVE, .status.VERIFIED {
+            background: #E3F0E7;
+            color: var(--success);
+        }
+
+        .status.TRIAL, .status.PENDING, .status.PAST_DUE {
+            background: #F7EEDB;
+            color: #8A642B;
+        }
+
+        .status.SUSPENDED, .status.CANCELLED, .status.REJECTED, .status.EXPIRED {
+            background: #F5E5DF;
+            color: var(--danger);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 15px;
+            background: var(--green);
+            color: white;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn:hover { background: #245648; }
+
+        .btn-secondary {
+            background: var(--ivory);
+            color: var(--green);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { background: #EDE5D7; }
+
+        .search-form {
+            display: flex;
+            gap: 9px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            color: var(--brown);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-field { margin-bottom: 18px; }
+
+        .checkbox-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-field input {
+            width: auto;
+        }
+
+        .checkbox-field label { margin: 0; }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            background: #E3F0E7;
+            border-radius: 8px;
+            color: var(--success);
+            font-size: 13px;
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .price-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .price-chip {
+            background: var(--ivory);
+            padding: 7px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand { padding-bottom: 15px; }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .nav-label, .sidebar-bottom { display: none; }
+
+            .nav-link {
+                white-space: nowrap;
+                padding: 10px;
+            }
+
+            .main { margin-left: 0; }
+
+            .topbar { padding: 0 18px; }
+
+            .content { padding: 22px 16px; }
+
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .form-grid, .feature-list { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 420px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">✦</div>
+            <div class="brand-name">SmartServe</div>
+            <div class="brand-caption">PLATFORM CONTROL</div>
+        </div>
+
+        <nav>
+            <div class="nav-label">OVERVIEW</div>
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'platform_admin:dashboard' %}">◈ Dashboard</a>
+
+            <div class="nav-label">MANAGEMENT</div>
+            <a class="nav-link {% if request.resolver_match.url_name == 'organizations' %}active{% endif %}" href="{% url 'platform_admin:organizations' %}">▦ Organizations</a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'plans' or request.resolver_match.url_name == 'plan_create' or request.resolver_match.url_name == 'plan_edit' %}active{% endif %}" href="{% url 'platform_admin:plans' %}">◇ Subscription Plans</a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'subscriptions' %}active{% endif %}" href="{% url 'platform_admin:subscriptions' %}">▤ Subscriptions</a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'payments' %}active{% endif %}" href="{% url 'platform_admin:payments' %}">◎ Payments</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a class="nav-link" href="{% url 'restaurants:home' %}">← Restaurant Website</a>
+            <a class="nav-link" href="{% url 'admin:index' %}">⚙ Django Admin</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-label">SMARTSERVE / PLATFORM ADMINISTRATION</div>
+            <div class="user-pill">{{ request.user.email }}</div>
+        </header>
+
+        <div class="content">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</body>
+</html>

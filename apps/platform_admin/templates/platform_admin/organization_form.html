@@ -1,0 +1,137 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Add Organization | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Add Organization</h1>
+        <p class="subtitle">
+            Register a restaurant and create its owner account.
+        </p>
+    </div>
+
+    <a href="{% url 'platform_admin:organizations' %}"
+       class="btn btn-secondary">
+        Back to Organizations
+    </a>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <h2>Organization Information</h2>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="message"
+                 style="background:#F5E5DF;color:#A84F32;margin-bottom:18px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="{{ form.organization_name.id_for_label }}">
+                    Organization Name
+                </label>
+                {{ form.organization_name }}
+                {% for error in form.organization_name.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.business_name.id_for_label }}">
+                    Restaurant / Business Name
+                </label>
+                {{ form.business_name }}
+                {% for error in form.business_name.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel-heading" style="margin-top:12px;">
+            <h2>Restaurant Owner</h2>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="{{ form.owner_first_name.id_for_label }}">
+                    First Name
+                </label>
+                {{ form.owner_first_name }}
+                {% for error in form.owner_first_name.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.owner_last_name.id_for_label }}">
+                    Last Name
+                </label>
+                {{ form.owner_last_name }}
+                {% for error in form.owner_last_name.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.owner_email.id_for_label }}">
+                    Owner Email Address
+                </label>
+                {{ form.owner_email }}
+                {% for error in form.owner_email.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.phone_number.id_for_label }}">
+                    Phone Number
+                </label>
+                {{ form.phone_number }}
+                {% for error in form.phone_number.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.country_code.id_for_label }}">
+                    Country
+                </label>
+                {{ form.country_code }}
+                {% for error in form.country_code.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="background:#F5F0E6;padding:16px;border-radius:9px;margin:8px 0 22px;">
+            <strong style="font-size:12px;color:#183C32;">
+                Owner account setup
+            </strong>
+            <p class="subtitle" style="margin-top:7px;line-height:1.7;">
+                SmartServe will create the restaurant owner's account,
+                assign the OWNER role and send a password setup email
+                to the supplied email address.
+            </p>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn">
+                Create Organization
+            </button>
+
+            <a href="{% url 'platform_admin:organizations' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,502 @@
+
+{% extends "menu/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .image-upload-section,
+    .package-pricing-section {
+        grid-column: 1 / -1;
+        padding: 20px;
+        border: 1px solid var(--border, #e4ece9);
+        border-radius: 14px;
+        background: #f8fbfa;
+    }
+
+    .image-upload-section > label,
+    .package-price-field label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+
+    .image-upload-description,
+    .package-pricing-description {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .image-preview-wrapper {
+        display: none;
+        margin-top: 18px;
+    }
+
+    .image-preview-wrapper.visible {
+        display: block;
+    }
+
+    .image-preview {
+        width: 260px;
+        max-width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid var(--border, #e4ece9);
+        background: #eaf3f1;
+    }
+
+    .image-preview-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .image-upload-error {
+        display: none;
+        margin-top: 10px;
+        color: #b42318;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .image-upload-error.visible {
+        display: block;
+    }
+
+    .package-pricing-heading {
+        margin: 0 0 5px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .package-pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .package-price-field input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .package-price-field .helptext {
+        display: block;
+        margin-top: 6px;
+    }
+
+    @media (max-width: 650px) {
+        .package-pricing-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+/* SMARTSERVE-MANAGEMENT-IMAGE-LIGHTBOX */
+.menu-item-thumbnail,
+.image-preview {
+    cursor: zoom-in;
+}
+
+.smartserve-image-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(8, 20, 18, .88);
+    backdrop-filter: blur(5px);
+}
+
+.smartserve-image-lightbox[hidden] {
+    display: none;
+}
+
+.smartserve-image-lightbox-content {
+    position: relative;
+    max-width: min(1000px, 100%);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.smartserve-image-lightbox img {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, .4);
+}
+
+.smartserve-image-lightbox-caption {
+    color: white;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.smartserve-image-lightbox-close {
+    position: absolute;
+    top: -17px;
+    right: -17px;
+    width: 42px;
+    height: 42px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #103b38;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.smartserve-image-lightbox-close:hover {
+    background: #168653;
+}
+
+@media (max-width: 540px) {
+    .smartserve-image-lightbox {
+        padding: 14px;
+    }
+
+    .smartserve-image-lightbox img {
+        max-height: 75vh;
+    }
+}
+</style>
+
+<div class="breadcrumb">
+    <a href="{% url 'menu:dashboard' organization.pk %}">Menu</a>
+    /
+    <a href="{% url 'menu:item_list' organization.pk %}">Menu Items</a>
+    /
+    {{ page_title }}
+</div>
+
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p>Add or update a product in your restaurant's central menu.</p>
+    </div>
+</div>
+
+<div class="card" style="max-width:900px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="message error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+            {% for field in form %}
+
+                {% if field.name == "image_upload" %}
+                    <div class="image-upload-section">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        <p class="image-upload-description">
+                            Add a clear photograph of this menu item.
+                            JPG, JPEG, PNG and WEBP images are supported.
+                            Maximum file size: 5 MB.
+                            Your uploaded photograph will appear in your
+                            menu dashboard, item catalogue and customer
+                            QR menu.
+                        </p>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <span class="helptext">{{ field.help_text }}</span>
+                        {% endif %}
+
+                        {{ field.errors }}
+
+                        <div id="image-upload-error"
+                             class="image-upload-error"></div>
+
+                        <div id="image-preview-wrapper"
+                             class="image-preview-wrapper {% if item.image_url %}visible{% endif %}">
+
+                            <span class="image-preview-label">
+                                {% if item.image_url %}
+                                    Current menu photograph
+                                {% else %}
+                                    Image preview
+                                {% endif %}
+                            </span>
+
+                            <img
+                                id="image-preview"
+                                class="image-preview"
+                                {% if item.image_url %}
+                                    src="{{ item.image_url }}"
+                                    alt="{{ item.name }}"
+                                {% else %}
+                                    alt="Selected food photograph preview"
+                                {% endif %}
+                            >
+                        </div>
+                    </div>
+
+                {% elif field.name == "single_price" %}
+                    <div class="package-pricing-section">
+                        <h3 class="package-pricing-heading">
+                            Package Pricing
+                        </h3>
+
+                        <p class="package-pricing-description">
+                            Single, Medium and Family are predefined
+                            package sizes. You only need to enter
+                            their selling prices.
+                        </p>
+
+                        <div class="package-pricing-grid">
+                            {% for price_field in form %}
+                                {% if price_field.name == "single_price" or price_field.name == "medium_price" or price_field.name == "family_price" %}
+                                    <div class="package-price-field">
+                                        <label for="{{ price_field.id_for_label }}">
+                                            {{ price_field.label }}
+                                        </label>
+
+                                        {{ price_field }}
+
+                                        {% if price_field.help_text %}
+                                            <span class="helptext">
+                                                {{ price_field.help_text }}
+                                            </span>
+                                        {% endif %}
+
+                                        {{ price_field.errors }}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                {% elif field.name == "medium_price" or field.name == "family_price" %}
+                    {# Already rendered inside Package Pricing. #}
+
+                {% else %}
+                    <div class="form-field {% if field.name == 'description' or field.name == 'image_url' %}full{% endif %}">
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <div class="checkbox-row">
+                                {{ field }}
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+                            </div>
+                        {% else %}
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+                        {% endif %}
+
+                        {% if field.help_text %}
+                            <span class="helptext">
+                                {{ field.help_text }}
+                            </span>
+                        {% endif %}
+
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+
+            {% endfor %}
+        </div>
+
+        <div class="form-actions">
+            <button class="btn" type="submit">
+                Save Menu Item
+            </button>
+
+            <a class="btn btn-secondary"
+               href="{% url 'menu:item_list' organization.pk %}">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const uploadInput = document.getElementById("id_image_upload");
+    const preview = document.getElementById("image-preview");
+    const previewWrapper = document.getElementById("image-preview-wrapper");
+    const errorElement = document.getElementById("image-upload-error");
+
+    if (!uploadInput || !preview || !previewWrapper || !errorElement) {
+        return;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    uploadInput.addEventListener("change", function () {
+        const file = this.files && this.files[0];
+
+        errorElement.textContent = "";
+        errorElement.classList.remove("visible");
+
+        if (!file) {
+            return;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+            this.value = "";
+            errorElement.textContent =
+                "Invalid image format. Please select a JPG, PNG or WEBP image.";
+            errorElement.classList.add("visible");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            this.value = "";
+            errorElement.textContent =
+                "The selected image exceeds the 5 MB upload limit.";
+            errorElement.classList.add("visible");
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            preview.src = event.target.result;
+            preview.alt = file.name;
+            previewWrapper.classList.add("visible");
+        };
+
+        reader.onerror = function () {
+            errorElement.textContent =
+                "The selected image could not be previewed. Please try another image.";
+            errorElement.classList.add("visible");
+        };
+
+        reader.readAsDataURL(file);
+    });
+});
+</script>
+
+<div class="smartserve-image-lightbox" id="smartserve-image-lightbox"
+     hidden role="dialog" aria-modal="true"
+     aria-label="Expanded menu image">
+    <div class="smartserve-image-lightbox-content">
+        <button type="button"
+                class="smartserve-image-lightbox-close"
+                id="smartserve-image-lightbox-close"
+                aria-label="Close image preview">×</button>
+        <img id="smartserve-image-lightbox-image" src="" alt="">
+        <div class="smartserve-image-lightbox-caption"
+             id="smartserve-image-lightbox-caption"></div>
+    </div>
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const lightbox = document.getElementById("smartserve-image-lightbox");
+    if (!lightbox || lightbox.dataset.initialized === "true") return;
+
+    lightbox.dataset.initialized = "true";
+
+    const preview = document.getElementById("smartserve-image-lightbox-image");
+    const caption = document.getElementById("smartserve-image-lightbox-caption");
+    const closeButton = document.getElementById("smartserve-image-lightbox-close");
+
+    let previousFocus = null;
+
+    function closePreview() {
+        lightbox.hidden = true;
+        preview.removeAttribute("src");
+
+        if (previousFocus) {
+            previousFocus.focus();
+            previousFocus = null;
+        }
+    }
+
+    function openPreview(image) {
+        if (!image.src || image.classList.contains("broken-image")) return;
+
+        previousFocus = image;
+        preview.src = image.currentSrc || image.src;
+        preview.alt = image.alt || "Menu item";
+        caption.textContent = image.alt || "Menu item";
+        lightbox.hidden = false;
+        closeButton.focus();
+    }
+
+    document.addEventListener("click", (event) => {
+        const image = event.target.closest(
+            ".menu-item-thumbnail, .image-preview"
+        );
+
+        if (image && image.src) {
+            event.preventDefault();
+            openPreview(image);
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        const image = event.target.closest?.(
+            ".menu-item-thumbnail, .image-preview"
+        );
+
+        if (image && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            openPreview(image);
+            return;
+        }
+
+        if (event.key === "Escape" && !lightbox.hidden) {
+            closePreview();
+        }
+    });
+
+    closeButton.addEventListener("click", closePreview);
+
+    lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) {
+            closePreview();
+        }
+    });
+
+    document.querySelectorAll(
+        ".menu-item-thumbnail, .image-preview"
+    ).forEach((image) => {
+        image.setAttribute("tabindex", "0");
+        image.setAttribute("role", "button");
+        image.setAttribute(
+            "aria-label",
+            "Enlarge " + (image.alt || "menu item image")
+        );
+    });
+})();
+</script>
+{% endblock %}

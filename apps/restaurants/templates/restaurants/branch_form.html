@@ -1,0 +1,35 @@
+
+{% extends "restaurants/base.html" %}
+
+{% block title %}{{ page_title }} | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <div class="muted">{{ organization.name }}</div>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'restaurants:branch_list' organization.id %}">Back to branches</a>
+</div>
+
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <p>
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+                {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+            </p>
+        {% endfor %}
+
+        <div class="actions">
+            <button class="btn" type="submit">Save branch</button>
+            <a class="btn btn-secondary" href="{% url 'restaurants:branch_list' organization.id %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

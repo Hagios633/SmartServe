@@ -1,0 +1,67 @@
+{% extends "platform_admin/base.html" %}
+
+{% block title %}{{ page_title }} | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p class="subtitle">{{ organization.name }}</p>
+    </div>
+
+    <a href="{% url 'platform_admin:organizations' %}"
+       class="btn btn-secondary">
+        Back to Organizations
+    </a>
+</div>
+
+<div class="panel">
+    {% if action == "suspend" %}
+        <h2>Suspend Organization Access</h2>
+        <p class="subtitle">
+            This will block restaurant owners and staff from accessing
+            the restaurant workspace and public ordering. Subscription
+            and payment records will remain unchanged.
+        </p>
+    {% else %}
+        <h2>Reactivate Organization</h2>
+        <p class="subtitle">
+            This restores the previous operational status.
+            Subscription validity is checked separately.
+        </p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-field">
+            <label for="{{ form.reason.id_for_label }}">
+                {{ form.reason.label }}
+            </label>
+
+            {{ form.reason }}
+
+            {% for error in form.reason.errors %}
+                <p style="color:var(--danger);">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        {% for error in form.non_field_errors %}
+            <p style="color:var(--danger);">{{ error }}</p>
+        {% endfor %}
+
+        <button type="submit" class="btn">
+            {% if action == "suspend" %}
+                Confirm Suspension
+            {% else %}
+                Confirm Reactivation
+            {% endif %}
+        </button>
+
+        <a href="{% url 'platform_admin:organizations' %}"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

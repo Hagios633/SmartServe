@@ -1,0 +1,60 @@
+
+{% extends "restaurants/base.html" %}
+
+{% block title %}Staff | {{ organization.name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Staff</h1>
+        <div class="muted">{{ organization.name }}</div>
+    </div>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'restaurants:dashboard' organization.id %}">Dashboard</a>
+        {% if can_manage %}
+            <a class="btn" href="{% url 'restaurants:staff_assign' organization.id %}">+ Assign staff</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    {% if staff %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Staff member</th>
+                        <th>Branch</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in staff %}
+                    <tr>
+                        <td>
+                            <strong>{{ member.user.get_full_name|default:member.user.email }}</strong>
+                            <div class="muted">{{ member.user.email }}</div>
+                        </td>
+                        <td>{{ member.branch.name }}</td>
+                        <td>{{ member.get_role_display }}</td>
+                        <td>
+                            {% if member.is_active %}
+                                <span class="status">Active</span>
+                            {% else %}
+                                <span class="status inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <h2>No staff assignments</h2>
+            <p>Staff members assigned to branches will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

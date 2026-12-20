@@ -1,0 +1,168 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}Platform Dashboard | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Platform Overview</h1>
+        <p class="subtitle">Monitor your restaurants, subscriptions and platform revenue.</p>
+    </div>
+    <a href="{% url 'platform_admin:organizations' %}" class="btn">View Organizations</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">TOTAL ORGANIZATIONS</div>
+        <div class="stat-value">{{ total_organizations }}</div>
+        <div class="stat-note">Registered restaurants</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">ACTIVE ORGANIZATIONS</div>
+        <div class="stat-value">{{ active_organizations }}</div>
+        <div class="stat-note">Operational accounts</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">TRIAL ORGANIZATIONS</div>
+        <div class="stat-value">{{ trial_organizations }}</div>
+        <div class="stat-note">Currently on trial</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">SUSPENDED ORGANIZATIONS</div>
+        <div class="stat-value">{{ suspended_organizations }}</div>
+        <div class="stat-note">Currently suspended</div>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">ACTIVE SUBSCRIPTIONS</div>
+        <div class="stat-value">{{ active_subscriptions }}</div>
+        <div class="stat-note">Paying subscriptions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">TRIAL SUBSCRIPTIONS</div>
+        <div class="stat-value">{{ trial_subscriptions }}</div>
+        <div class="stat-note">Trial subscriptions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">OVERDUE SUBSCRIPTIONS</div>
+        <div class="stat-value">{{ overdue_subscriptions }}</div>
+        <div class="stat-note">Require attention</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">PENDING PAYMENTS</div>
+        <div class="stat-value">{{ pending_payments }}</div>
+        <div class="stat-note">Awaiting verification</div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Pending Customer Checkouts</h2>
+            <p class="subtitle">{{ pending_purchase_intents }} checkout(s) awaiting verified payment.</p>
+        </div>
+        <a href="{% url 'admin:platform_admin_subscriptionpurchaseintent_changelist' %}" class="btn btn-secondary">Manage Checkouts</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Restaurant</th><th>Customer Email</th><th>Plan</th><th>Amount</th><th>Created</th></tr></thead>
+            <tbody>
+                {% for intent in recent_purchase_intents %}
+                    <tr>
+                        <td>{{ intent.organization_name }}</td>
+                        <td>{{ intent.email }}</td>
+                        <td>{{ intent.plan.name }}</td>
+                        <td>{% if intent.currency == "GHS" %}GHC{% else %}{{ intent.currency }}{% endif %} {{ intent.amount|floatformat:2 }}</td>
+                        <td>{{ intent.created_at|date:"d M Y H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="empty">No customer checkouts are currently awaiting payment.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <h2>Verified Revenue</h2>
+        <a href="{% url 'platform_admin:payments' %}" class="btn btn-secondary">Payment Records</a>
+    </div>
+
+    {% for item in revenue_by_currency %}
+        <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);">
+            <strong>{% if item.currency == "GHS" %}GHC{% else %}{{ item.currency }}{% endif %}</strong>
+            <strong>{{ item.total|floatformat:2 }}</strong>
+        </div>
+    {% empty %}
+        <div class="empty">No verified payments recorded yet.</div>
+    {% endfor %}
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <h2>Recently Registered Organizations</h2>
+        <a href="{% url 'platform_admin:organizations' %}" class="btn btn-secondary">View All</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Organization</th>
+                    <th>Email</th>
+                    <th>Country</th>
+                    <th>Status</th>
+                    <th>Registered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for organization in recent_organizations %}
+                    <tr>
+                        <td><strong>{{ organization.name }}</strong></td>
+                        <td>{{ organization.email|default:"—" }}</td>
+                        <td>{{ organization.country_code }}</td>
+                        <td><span class="status {{ organization.status }}">{{ organization.get_status_display }}</span></td>
+                        <td>{{ organization.created_at|date:"d M Y" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="empty">No organizations registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <h2>Upcoming Subscription Renewals</h2>
+        <a href="{% url 'platform_admin:subscriptions' %}" class="btn btn-secondary">All Subscriptions</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Organization</th>
+                    <th>Plan</th>
+                    <th>Billing Cycle</th>
+                    <th>Renewal Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subscription in expiring_subscriptions %}
+                    <tr>
+                        <td>{{ subscription.organization.name }}</td>
+                        <td>{{ subscription.plan.name }}</td>
+                        <td>{{ subscription.get_billing_cycle_display }}</td>
+                        <td>{{ subscription.current_period_end|date:"d M Y" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty">No upcoming renewals recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

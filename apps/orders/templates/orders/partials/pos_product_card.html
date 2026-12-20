@@ -1,0 +1,121 @@
+                            <div class="product-card">
+                                <div>
+                                    <div class="product-name">
+                                        {{ item.name }}
+                                    </div>
+
+                                    <div class="product-category">
+                                        {{ item.category.name }}
+                                    </div>
+
+                                    {% if item.category.name|lower == "drinks & beverages" %}
+                                        <div class="single-product-price">
+                                            Selling price:
+                                            <strong>{{ branch.organization.currency|default:'GHC' }} {{ item.pos_price|floatformat:2 }}</strong>
+                                        </div>
+                                    {% else %}
+                                        <div class="package-options">
+                                            <div class="package-options-heading">
+                                                Choose package <span>*</span>
+                                            </div>
+
+                                            <label class="package-option">
+                                                <input type="radio" class="package-choice"
+                                                    name="package-{{ item.pk }}" value="SINGLE"
+                                                    data-price="{{ item.pos_single_price|floatformat:2 }}">
+                                                <span class="package-option-name">Single</span>
+                                                <strong>{{ branch.organization.currency|default:'GHC' }} {{ item.pos_single_price|floatformat:2 }}</strong>
+                                            </label>
+
+                                            <label class="package-option">
+                                                <input type="radio" class="package-choice"
+                                                    name="package-{{ item.pk }}" value="MEDIUM"
+                                                    data-price="{{ item.pos_medium_price|floatformat:2 }}">
+                                                <span class="package-option-name">Medium</span>
+                                                <strong>{{ branch.organization.currency|default:'GHC' }} {{ item.pos_medium_price|floatformat:2 }}</strong>
+                                            </label>
+
+                                            <label class="package-option">
+                                                <input type="radio" class="package-choice"
+                                                    name="package-{{ item.pk }}" value="FAMILY"
+                                                    data-price="{{ item.pos_family_price|floatformat:2 }}">
+                                                <span class="package-option-name">Family</span>
+                                                <strong>{{ branch.organization.currency|default:'GHC' }} {{ item.pos_family_price|floatformat:2 }}</strong>
+                                            </label>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if item.pos_modifier_groups %}
+                                        <div class="modifier-fields">
+                                            {% for group in item.pos_modifier_groups %}
+                                                <div class="modifier-group">
+                                                    <label>
+                                                        {{ group.name }}
+                                                        {% if group.min_selections > 0 %}
+                                                            <span style="color:#b91c1c;">*</span>
+                                                        {% endif %}
+                                                    </label>
+
+                                                    <select
+                                                        class="product-modifier"
+                                                        {% if group.pricing_type == "ADD_ON" %}multiple{% endif %}
+                                                        data-group-name="{{ group.name|escape }}"
+                                                        data-pricing-type="{{ group.pricing_type }}"
+                                                        data-min="{{ group.min_selections }}"
+                                                        data-max="{{ group.max_selections }}"
+                                                    >
+                                                        {% if group.pricing_type == "FIXED_PRICE" %}
+                                                            <option value="">Choose a package</option>
+                                                        {% endif %}
+                                                        {% for option in group.options %}
+                                                            <option
+                                                                value="{{ option.pk }}"
+                                                                data-name="{{ option.name|escape }}"
+                                                                data-price="{{ option.price_adjustment }}"
+                                                            >
+                                                                {{ option.name }}
+                                                                {% if group.pricing_type == "FIXED_PRICE" %}
+                                                                    (GH₵ {{ option.price_adjustment|floatformat:2 }})
+                                                                {% else %}
+                                                                    (+GH₵ {{ option.price_adjustment|floatformat:2 }})
+                                                                {% endif %}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+
+                                                    <div class="modifier-hint">
+                                                        {% if group.pricing_type == "FIXED_PRICE" %}
+                                                            Choose exactly one package.
+                                                        {% else %}
+                                                            Select {{ group.min_selections }} to {{ group.max_selections }} option(s).
+                                                            {% if group.max_selections > 1 %}Hold Ctrl to select multiple options.{% endif %}
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+
+                                    <label class="product-instructions-label">
+                                        Item instructions (optional)
+                                    </label>
+
+                                    <textarea
+                                        class="product-instructions"
+                                        maxlength="2000"
+                                        placeholder="e.g. No onions, extra spicy"
+                                    ></textarea>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="add-product"
+                                    data-id="{{ item.pk }}"
+                                    data-name="{{ item.name|escape }}"
+                                    data-price="{{ item.pos_price }}"
+                                    data-is-drink="{% if item.category.name|lower == 'drinks & beverages' %}true{% else %}false{% endif %}"
+                                    onclick="addToCart(this)"
+                                >
+                                    + Add to cart
+                                </button>
+                            </div>

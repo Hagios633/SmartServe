@@ -1,0 +1,162 @@
+
+{% extends "platform_admin/base.html" %}
+
+{% block title %}{{ page_title|default:"Create Subscription" }} | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title|default:"Create Subscription" }}</h1>
+        <p class="subtitle">
+            Assign a subscription plan and billing period to an organization.
+        </p>
+    </div>
+
+    <a href="{% url 'platform_admin:subscriptions' %}"
+       class="btn btn-secondary">
+        Back to Subscriptions
+    </a>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <h2>Subscription Details</h2>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="message"
+                 style="background:#F5E5DF;color:#A84F32;margin-bottom:18px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="{{ form.organization.id_for_label }}">
+                    Organization
+                </label>
+                {{ form.organization }}
+                {% for error in form.organization.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.plan.id_for_label }}">
+                    Subscription Plan
+                </label>
+                {{ form.plan }}
+                {% for error in form.plan.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.status.id_for_label }}">
+                    Subscription Status
+                </label>
+                {{ form.status }}
+                {% for error in form.status.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.billing_cycle.id_for_label }}">
+                    Billing Cycle
+                </label>
+                {{ form.billing_cycle }}
+                {% for error in form.billing_cycle.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.starts_at.id_for_label }}">
+                    Subscription Start
+                </label>
+                {{ form.starts_at }}
+                {% for error in form.starts_at.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.trial_ends_at.id_for_label }}">
+                    Trial End Date
+                </label>
+                {{ form.trial_ends_at }}
+                {% for error in form.trial_ends_at.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.current_period_start.id_for_label }}">
+                    Billing Period Start
+                </label>
+                {{ form.current_period_start }}
+                {% for error in form.current_period_start.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.current_period_end.id_for_label }}">
+                    Billing Period End
+                </label>
+                {{ form.current_period_end }}
+                {% for error in form.current_period_end.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.grace_period_ends_at.id_for_label }}">
+                    Grace Period End
+                </label>
+                {{ form.grace_period_ends_at }}
+                {% for error in form.grace_period_ends_at.errors %}
+                    <small style="color:#A84F32;">{{ error }}</small>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label for="{{ form.notes.id_for_label }}">
+                Internal Notes
+            </label>
+            {{ form.notes }}
+            {% for error in form.notes.errors %}
+                <small style="color:#A84F32;">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div style="background:#F5F0E6;padding:16px;border-radius:9px;margin:8px 0 22px;">
+            <strong style="font-size:12px;color:#183C32;">
+                Currency handling
+            </strong>
+            <p class="subtitle" style="margin-top:7px;line-height:1.7;">
+                The subscription currency is assigned automatically
+                from the selected organization's country. Ghana uses
+                GHS as the subscription currency code (displayed as GHC);
+                Nigeria uses NGN.
+            </p>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn">
+                Save Subscription
+            </button>
+
+            <a href="{% url 'platform_admin:subscriptions' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

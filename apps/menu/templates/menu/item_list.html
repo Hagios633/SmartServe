@@ -1,0 +1,353 @@
+{% extends "menu/base.html" %}
+
+{% block title %}Menu Items{% endblock %}
+
+{% block content %}
+
+<style>
+    .menu-item-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 190px;
+    }
+
+    .menu-item-thumbnail {
+        width: 62px;
+        height: 56px;
+        border-radius: 9px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #eaf3f1;
+    }
+
+    .menu-item-placeholder {
+        width: 62px;
+        height: 56px;
+        border-radius: 9px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaf3f1;
+        color: #0f766e;
+        font-size: 23px;
+    }
+
+    .menu-item-details {
+        min-width: 0;
+    }
+
+    .menu-item-details .table-primary {
+        overflow-wrap: anywhere;
+    }
+
+    .actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .actions form {
+        margin: 0;
+    }
+
+/* SMARTSERVE-MANAGEMENT-IMAGE-LIGHTBOX */
+.menu-item-thumbnail,
+.image-preview {
+    cursor: zoom-in;
+}
+
+.smartserve-image-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(8, 20, 18, .88);
+    backdrop-filter: blur(5px);
+}
+
+.smartserve-image-lightbox[hidden] {
+    display: none;
+}
+
+.smartserve-image-lightbox-content {
+    position: relative;
+    max-width: min(1000px, 100%);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.smartserve-image-lightbox img {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, .4);
+}
+
+.smartserve-image-lightbox-caption {
+    color: white;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.smartserve-image-lightbox-close {
+    position: absolute;
+    top: -17px;
+    right: -17px;
+    width: 42px;
+    height: 42px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #103b38;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.smartserve-image-lightbox-close:hover {
+    background: #168653;
+}
+
+@media (max-width: 540px) {
+    .smartserve-image-lightbox {
+        padding: 14px;
+    }
+
+    .smartserve-image-lightbox img {
+        max-height: 75vh;
+    }
+}
+</style>
+
+<div class="page-heading">
+    <div>
+        <h1>Menu Items</h1>
+        <p>Manage products, descriptions, prices and availability in your central menu.</p>
+    </div>
+
+    <a class="btn" href="{% url 'menu:item_create' organization.pk %}">
+        + Add Menu Item
+    </a>
+</div>
+
+<div class="card">
+    {% if items %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Menu Item</th>
+                        <th>Category</th>
+                        <th>Selling Price</th>
+                        <th>Preparation</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <div class="menu-item-preview">
+                                    {% if item.image_url %}
+                                        <img
+                                            class="menu-item-thumbnail"
+                                            src="{{ item.image_url }}"
+                                            alt="{{ item.name }}"
+                                            loading="lazy"
+                                        >
+                                    {% else %}
+                                        <div class="menu-item-placeholder" aria-hidden="true">
+                                            &#127869;
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="menu-item-details">
+                                        <div class="table-primary">{{ item.name }}</div>
+
+                                        {% if item.sku %}
+                                            <div class="table-muted">
+                                                SKU: {{ item.sku }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>{{ item.category.name }}</td>
+
+                            <td class="table-primary">
+                                {{ organization.currency|default:'GHC' }} {{ item.price|floatformat:2 }}
+                            </td>
+
+                            <td>{{ item.preparation_time_minutes }} min</td>
+
+                            <td>
+                                {% if item.is_active %}
+                                    <span class="badge badge-active">Active</span>
+                                {% else %}
+                                    <span class="badge badge-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="actions">
+                                    <a
+                                        class="btn btn-secondary btn-small"
+                                        href="{% url 'menu:item_edit' organization.pk item.pk %}"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        method="post"
+                                        action="{% url 'menu:item_toggle' organization.pk item.pk %}"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-small {% if item.is_active %}btn-danger{% else %}btn-secondary{% endif %}"
+                                        >
+                                            {% if item.is_active %}
+                                                Deactivate
+                                            {% else %}
+                                                Activate
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No menu items yet</h3>
+            <p>Add products with prices to start building your restaurant menu.</p>
+
+            <a class="btn"
+               href="{% url 'menu:item_create' organization.pk %}">
+                Add First Menu Item
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+
+<div class="smartserve-image-lightbox" id="smartserve-image-lightbox"
+     hidden role="dialog" aria-modal="true"
+     aria-label="Expanded menu image">
+    <div class="smartserve-image-lightbox-content">
+        <button type="button"
+                class="smartserve-image-lightbox-close"
+                id="smartserve-image-lightbox-close"
+                aria-label="Close image preview">×</button>
+        <img id="smartserve-image-lightbox-image" src="" alt="">
+        <div class="smartserve-image-lightbox-caption"
+             id="smartserve-image-lightbox-caption"></div>
+    </div>
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const lightbox = document.getElementById("smartserve-image-lightbox");
+    if (!lightbox || lightbox.dataset.initialized === "true") return;
+
+    lightbox.dataset.initialized = "true";
+
+    const preview = document.getElementById("smartserve-image-lightbox-image");
+    const caption = document.getElementById("smartserve-image-lightbox-caption");
+    const closeButton = document.getElementById("smartserve-image-lightbox-close");
+
+    let previousFocus = null;
+
+    function closePreview() {
+        lightbox.hidden = true;
+        preview.removeAttribute("src");
+
+        if (previousFocus) {
+            previousFocus.focus();
+            previousFocus = null;
+        }
+    }
+
+    function openPreview(image) {
+        if (!image.src || image.classList.contains("broken-image")) return;
+
+        previousFocus = image;
+        preview.src = image.currentSrc || image.src;
+        preview.alt = image.alt || "Menu item";
+        caption.textContent = image.alt || "Menu item";
+        lightbox.hidden = false;
+        closeButton.focus();
+    }
+
+    document.addEventListener("click", (event) => {
+        const image = event.target.closest(
+            ".menu-item-thumbnail, .image-preview"
+        );
+
+        if (image && image.src) {
+            event.preventDefault();
+            openPreview(image);
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        const image = event.target.closest?.(
+            ".menu-item-thumbnail, .image-preview"
+        );
+
+        if (image && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            openPreview(image);
+            return;
+        }
+
+        if (event.key === "Escape" && !lightbox.hidden) {
+            closePreview();
+        }
+    });
+
+    closeButton.addEventListener("click", closePreview);
+
+    lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) {
+            closePreview();
+        }
+    });
+
+    document.querySelectorAll(
+        ".menu-item-thumbnail, .image-preview"
+    ).forEach((image) => {
+        image.setAttribute("tabindex", "0");
+        image.setAttribute("role", "button");
+        image.setAttribute(
+            "aria-label",
+            "Enlarge " + (image.alt || "menu item image")
+        );
+    });
+})();
+</script>
+{% endblock %}

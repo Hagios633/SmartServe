@@ -1,0 +1,49 @@
+{% extends "platform_admin/base.html" %}
+
+{% block title %}{{ page_title }} | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p class="subtitle">{{ organization.name }}</p>
+    </div>
+    <a href="{% url 'platform_admin:organizations' %}" class="btn btn-secondary">Back to Organizations</a>
+</div>
+
+<div class="panel" style="max-width:760px;">
+    {% if action == "archive" %}
+        <div style="padding:16px;border-radius:10px;background:#F5F0E6;border:1px solid #E8E0D3;margin-bottom:20px;">
+            <strong>Archiving does not permanently delete this organization.</strong>
+            <p style="margin:8px 0 0;">
+                The organization will disappear from the active organizations list and restaurant access will be blocked.
+                Branches, staff memberships, subscriptions, payment records and audit history will be retained.
+                You can restore the organization later.
+            </p>
+        </div>
+    {% else %}
+        <div style="padding:16px;border-radius:10px;background:#F5F0E6;border:1px solid #E8E0D3;margin-bottom:20px;">
+            <strong>Restoring does not automatically reactivate the subscription.</strong>
+            <p style="margin:8px 0 0;">
+                The organization's previous operational status and subscription status remain unchanged.
+                Access will resume only if those existing statuses permit it.
+            </p>
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.reason.id_for_label }}">Reason (required)</label>
+            {{ form.reason }}
+            {% for error in form.reason.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+            <button type="submit" class="btn">
+                {% if action == "archive" %}Confirm Archive{% else %}Confirm Restore{% endif %}
+            </button>
+            <a href="{% url 'platform_admin:organizations' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

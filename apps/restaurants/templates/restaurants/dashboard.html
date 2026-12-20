@@ -1,0 +1,104 @@
+{% extends "restaurants/base.html" %}
+
+{% block title %}{{ organization.name }} | SmartServe{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ organization.name }}</h1>
+        <div class="muted">Restaurant management dashboard</div>
+    </div>
+    <div class="actions">
+        <a class="btn" href="{% url 'restaurants:branch_list' organization.id %}">Manage branches</a>
+        <a class="btn btn-secondary" href="{% url 'restaurants:staff_list' organization.id %}">View staff</a>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <span class="muted">Total branches</span>
+        <strong class="stat-number">{{ branch_count }}</strong>
+    </div>
+    <div class="card">
+        <span class="muted">Active branches</span>
+        <strong class="stat-number">{{ active_branch_count }}</strong>
+    </div>
+    <div class="card">
+        <span class="muted">Active staff assignments</span>
+        <strong class="stat-number">{{ staff_count }}</strong>
+    </div>
+</div>
+
+{% if staff_cancellation_alerts %}
+<div class="card" style="margin-bottom:20px;border-left:4px solid #d97706;">
+    <div class="page-heading">
+        <div>
+            <h2>Customer cancellation requests</h2>
+            <div class="muted">Orders that require staff intervention</div>
+        </div>
+        <span class="status inactive">{{ staff_cancellation_alerts|length }} open</span>
+    </div>
+    <div style="display:grid;gap:12px;">
+        {% for alert in staff_cancellation_alerts %}
+        <div style="padding:13px 15px;background:#fffaf0;border:1px solid #fed7aa;border-radius:9px;">
+            <strong>{{ alert.title }}</strong>
+            <div class="muted" style="margin-top:5px;">
+                {{ alert.branch.name }} · {{ alert.order.get_status_display }}
+                · {{ alert.created_at|date:"d M Y, H:i" }}
+            </div>
+            <p style="margin:8px 0 0;">{{ alert.message }}</p>
+            <div class="muted" style="margin-top:7px;">
+                Customer: {{ alert.order.customer_name|default:"Not provided" }}
+                {% if alert.order.customer_phone %} · {{ alert.order.customer_phone }}{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="page-heading">
+        <div>
+            <h2>Branches</h2>
+            <div class="muted">Locations belonging to this organization</div>
+        </div>
+        {% if can_manage %}
+            <a class="btn" href="{% url 'restaurants:branch_create' organization.id %}">+ Add branch</a>
+        {% endif %}
+    </div>
+
+    {% if branches %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Branch</th>
+                        <th>Code</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for branch in branches %}
+                    <tr>
+                        <td>{{ branch.name }}</td>
+                        <td>{{ branch.branch_code|default:"—" }}</td>
+                        <td>{{ branch.city|default:"—" }}{% if branch.region %}, {{ branch.region }}{% endif %}</td>
+                        <td>
+                            {% if branch.is_active %}
+                                <span class="status">Active</span>
+                            {% else %}
+                                <span class="status inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">No branches are assigned to your account yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

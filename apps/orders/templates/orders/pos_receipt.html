@@ -1,0 +1,265 @@
+{% extends "restaurants/base.html" %}
+
+{% block title %}POS Receipt{% endblock %}
+
+{% block content %}
+<style>
+    .receipt {
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 30px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+
+    .receipt-header {
+        text-align: center;
+        padding-bottom: 22px;
+        border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .receipt-header h1 {
+        margin: 0 0 7px;
+        font-size: 23px;
+    }
+
+    .receipt-header p {
+        color: #64748b;
+        font-size: 12px;
+        margin: 4px 0;
+    }
+
+    .receipt-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 20px 0;
+        border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .receipt-meta span {
+        display: block;
+        color: #64748b;
+        font-size: 11px;
+        margin-bottom: 5px;
+    }
+
+    .receipt-meta strong {
+        font-size: 12px;
+    }
+
+    .receipt table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0;
+    }
+
+    .receipt th,
+    .receipt td {
+        padding: 12px 7px;
+        border-bottom: 1px solid #edf0f2;
+        text-align: left;
+        font-size: 12px;
+    }
+
+    .receipt th:last-child,
+    .receipt td:last-child {
+        text-align: right;
+    }
+
+    .receipt-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 17px 0;
+        border-top: 1px dashed #cbd5e1;
+        font-weight: 800;
+        font-size: 16px;
+    }
+
+    .receipt-total strong {
+        color: #0f766e;
+        font-size: 21px;
+    }
+
+    .receipt-status {
+        text-align: center;
+        margin: 14px 0;
+        color: #168653;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .receipt-actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    @media print {
+        body {
+            background: white !important;
+        }
+
+        .sidebar,
+        .topbar,
+        .receipt-actions,
+        .messages {
+            display: none !important;
+        }
+
+        .main {
+            margin: 0 !important;
+        }
+
+        .content {
+            padding: 0 !important;
+        }
+
+        .receipt {
+            max-width: none;
+            border: 0;
+            padding: 0;
+        }
+    }
+</style>
+
+<div class="page-heading">
+    <div>
+        <h1>Sale receipt</h1>
+        <p>Transaction successfully recorded.</p>
+    </div>
+</div>
+
+<div class="receipt">
+    <div class="receipt-header">
+        <h1>{{ organization.business_name|default:organization.name }}</h1>
+        <p>{{ order.branch.name }}</p>
+        <p>Point of Sale Receipt</p>
+        <div class="receipt-status">CASH PAYMENT RECORDED</div>
+    </div>
+
+    <div class="receipt-meta">
+        <div>
+            <span>Order number</span>
+            <strong>#{{ order.pk }}</strong>
+        </div>
+
+        <div>
+            <span>Date</span>
+            <strong>{{ order.created_at|date:"d M Y, H:i" }}</strong>
+        </div>
+
+        <div>
+            <span>Order type</span>
+            <strong>{{ order.get_order_type_display }}</strong>
+        </div>
+
+        <div>
+            <span>Payment status</span>
+            <strong>{{ order.get_payment_status_display }}</strong>
+        </div>
+
+        {% if order.customer_name %}
+            <div>
+                <span>Customer</span>
+                <strong>{{ order.customer_name }}</strong>
+            </div>
+        {% endif %}
+
+        {% if order.customer_phone %}
+            <div>
+                <span>Phone</span>
+                <strong>{{ order.customer_phone }}</strong>
+            </div>
+        {% endif %}
+
+        {% if order.table_number %}
+            <div>
+                <span>Table</span>
+                <strong>{{ order.table_number }}</strong>
+            </div>
+        {% endif %}
+
+        {% if order.order_type == "DELIVERY" %}
+            <div style="grid-column:1 / -1;">
+                <span>Delivery address</span>
+                <strong>{{ order.delivery_address }}</strong>
+            </div>
+            {% if order.delivery_notes %}
+                <div style="grid-column:1 / -1;">
+                    <span>Delivery instructions</span>
+                    <strong>{{ order.delivery_notes }}</strong>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Unit price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in order.items.all %}
+                <tr>
+                    <td>
+                        <strong>{{ item.product_name }}</strong>
+
+                        {% for modifier in item.selected_modifiers.all %}
+                            <div style="color:#64748b;font-size:10px;">
+                                {{ modifier.modifier_name }}:
+                                {{ modifier.option_name }}
+                            </div>
+                        {% endfor %}
+                    </td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td>
+                        GH₵ {{ item.unit_price|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        GH₵ {{ item.line_total|floatformat:2 }}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="receipt-total">
+        <span>Total paid</span>
+        <strong>GH₵ {{ order.total_amount|floatformat:2 }}</strong>
+    </div>
+
+    {% if order.order_type == "DELIVERY" %}
+        <p style="padding:12px;background:#f0fdfa;border-radius:8px;color:#115e59;font-size:11px;">
+            <strong>Payment arrangement:</strong> The food order amount shown above has been paid to SmartServe. The delivery fee is separate and is payable by the customer to the delivery company upon arrival. It is not included in this receipt.
+        </p>
+    {% endif %}
+
+    <p style="text-align:center;color:#64748b;font-size:11px;">
+        Thank you for your patronage.
+    </p>
+
+    <div class="receipt-actions">
+        <button class="btn" type="button" onclick="window.print()">
+            Print receipt
+        </button>
+
+        <a
+            class="btn btn-secondary"
+            href="{% url 'orders:pos_terminal' organization.pk %}?branch={{ order.branch.pk }}"
+        >
+            New sale
+        </a>
+    </div>
+</div>
+{% endblock %}
