@@ -3,3 +3,7 @@ dj-database-url==3.1.2
 python-dotenv==1.2.4
 qrcode==8.2
 Pillow==13.0.0
+gunicorn==23.0.0
+whitenoise==6.9.0
+psycopg[binary]==3.3.10
+imagekitio==5.11.0
