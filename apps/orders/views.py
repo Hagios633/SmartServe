@@ -1,4 +1,4 @@
-﻿import json
+import json
 import uuid
 from urllib.parse import urlencode
 
@@ -750,6 +750,13 @@ def kitchen_display(request, organization_id):
             )
         ),
     }
+
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return render(
+            request,
+            "orders/partials/kitchen_live_content.html",
+            context,
+        )
 
     return render(
         request,

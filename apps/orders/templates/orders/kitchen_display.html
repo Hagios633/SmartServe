@@ -1,4 +1,4 @@
-﻿
+
 {% extends "restaurants/base.html" %}
 
 {% block title %}Kitchen Display{% endblock %}
@@ -232,414 +232,108 @@
     }
 </style>
 
-<div class="kitchen-heading">
-    <div>
-        <h1>Kitchen Display</h1>
-        <p>Manage incoming orders, preparation, collection and delivery dispatch.</p>
+<div id="kitchen-live-shell">
+    <p id="kitchen-live-status"
+       role="status"
+       aria-live="polite"
+       style="margin:0 0 10px;color:#0f766e;font-size:11px;font-weight:700;">
+        Live updates active | Checking every 10 seconds
+    </p>
+
+    <div id="kitchen-live-content">
+        {% include "orders/partials/kitchen_live_content.html" %}
     </div>
-
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <a
-            class="btn btn-secondary"
-            href="{% url 'orders:completed_orders' organization.pk %}{% if request.GET.branch %}?branch={{ request.GET.branch }}{% endif %}"
-        >
-            Completed orders
-        </a>
-
-        {% if can_manage_payments %}
-        <a class="btn btn-secondary" href="{% url 'orders:qr_payment_queue' organization.pk %}">
-            QR payments
-        </a>
-        {% endif %}
-
-        <button
-            class="btn btn-secondary"
-            type="button"
-            onclick="window.location.reload()"
-        >
-            Refresh orders
-        </button>
-    </div>
-</div>
-
-<div class="kitchen-filter">
-    <strong style="font-size:12px;">Branch:</strong>
-
-    <form method="get">
-        <select name="branch" onchange="this.form.submit()">
-            <option value="">All accessible branches</option>
-
-            {% for branch in branches %}
-                <option
-                    value="{{ branch.pk }}"
-                    {% if selected_branch.pk == branch.pk %}selected{% endif %}
-                >
-                    {{ branch.name }}
-                </option>
-            {% endfor %}
-        </select>
-    </form>
-</div>
-
-<div class="kitchen-stats">
-    <div class="kitchen-stat">
-        <span>NEW ORDERS</span>
-        <strong>{{ pending_orders.count }}</strong>
-    </div>
-
-    <div class="kitchen-stat">
-        <span>ACCEPTED</span>
-        <strong>{{ accepted_orders.count }}</strong>
-    </div>
-
-    <div class="kitchen-stat">
-        <span>PREPARING</span>
-        <strong>{{ preparing_orders.count }}</strong>
-    </div>
-
-    <div class="kitchen-stat">
-        <span>READY</span>
-        <strong>{{ ready_orders.count }}</strong>
-    </div>
-</div>
-
-{% if staff_cancellation_alerts %}
-<section style="margin-bottom:22px;padding:16px;background:#fffaf0;border:1px solid #fed7aa;border-left:4px solid #d97706;border-radius:10px;">
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
-        <div>
-            <h2 style="margin:0;font-size:15px;">Customer cancellation requests</h2>
-            <p style="margin:4px 0 0;color:#64748b;font-size:11px;">These orders are not cancelled. Staff intervention is required.</p>
-        </div>
-        <span class="column-count">{{ staff_cancellation_alerts.count }}</span>
-    </div>
-
-    <div style="display:grid;gap:10px;">
-        {% for alert in staff_cancellation_alerts %}
-        <article style="padding:12px;background:white;border:1px solid #fed7aa;border-radius:8px;">
-            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                <strong style="font-size:12px;">{{ alert.title }}</strong>
-                <span class="kitchen-status">{{ alert.order.get_status_display }}</span>
-            </div>
-
-            <div class="order-details" style="margin:6px 0;">
-                {{ alert.branch.name }} · {{ alert.created_at|date:"d M Y, H:i" }}
-                {% if alert.order.customer_phone %} · {{ alert.order.customer_phone }}{% endif %}
-            </div>
-
-            <div style="font-size:11px;">{{ alert.message }}</div>
-        </article>
-        {% endfor %}
-    </div>
-</section>
-{% endif %}
-
-<div class="kitchen-board">
-
-    <!-- NEW ORDERS -->
-    <section class="kitchen-column">
-        <div class="kitchen-column-header">
-            <h2>New orders</h2>
-            <span class="column-count">{{ pending_orders.count }}</span>
-        </div>
-
-        {% for order in pending_orders %}
-        <article class="kitchen-order">
-            <div class="order-top">
-                <span class="order-number">#{{ order.pk }}</span>
-                <span class="order-time">{{ order.created_at|date:"H:i" }}</span>
-            </div>
-
-            <div class="order-details">
-                {{ order.branch.name }} · {{ order.get_order_type_display }}
-            </div>
-
-            {% if order.order_type == "DELIVERY" %}
-            <div class="order-details" style="padding:8px;background:#f0fdfa;border-radius:7px;color:#115e59;">
-                <strong>Delivery address:</strong> {{ order.delivery_address }}
-                {% if order.delivery_notes %}<br><strong>Instructions:</strong> {{ order.delivery_notes }}{% endif %}
-                {% if order.customer_phone %}<br><strong>Phone:</strong> {{ order.customer_phone }}{% endif %}
-            </div>
-            {% endif %}
-
-            <div class="order-details">
-                {% if order.customer_name %}
-                    Customer: {{ order.customer_name }}
-                {% else %}
-                    Walk-in customer
-                {% endif %}
-
-                {% if order.table_number %}
-                    · Table {{ order.table_number }}
-                {% endif %}
-            </div>
-
-            <ul class="kitchen-items">
-                {% for item in order.items.all %}
-                <li>
-                    <div class="kitchen-item-name">
-                        <span class="kitchen-item-quantity">{{ item.quantity }} ×</span>
-                        {{ item.product_name }}
-                        {% if item.package_size %}<span class="package-badge">{{ item.get_package_size_display }}</span>{% endif %}
-                    </div>
-
-                    {% for modifier in item.selected_modifiers.all %}
-                    <div class="kitchen-modifiers">
-                        {{ modifier.modifier_name }}: {{ modifier.option_name }}
-                    </div>
-                    {% endfor %}
-
-                    {% if item.special_instructions %}
-                    <div class="kitchen-instructions">
-                        Note: {{ item.special_instructions }}
-                    </div>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-
-            {% if can_accept_orders %}
-            <form
-                method="post"
-                action="{% url 'orders:kitchen_update_status' organization.pk order.pk %}{% if request.GET.branch %}?branch={{ request.GET.branch }}{% endif %}"
-            >
-                {% csrf_token %}
-                <input type="hidden" name="status" value="ACCEPTED">
-                <button class="kitchen-action" type="submit">Accept order</button>
-            </form>
-            {% else %}
-            <span class="kitchen-status">Awaiting acceptance</span>
-            {% endif %}
-        </article>
-        {% empty %}
-        <div class="kitchen-empty">No new orders.</div>
-        {% endfor %}
-    </section>
-
-    <!-- ACCEPTED ORDERS -->
-    <section class="kitchen-column">
-        <div class="kitchen-column-header">
-            <h2>Accepted</h2>
-            <span class="column-count">{{ accepted_orders.count }}</span>
-        </div>
-
-        {% for order in accepted_orders %}
-        <article class="kitchen-order">
-            <div class="order-top">
-                <span class="order-number">#{{ order.pk }}</span>
-                <span class="order-time">{{ order.created_at|date:"H:i" }}</span>
-            </div>
-
-            <div class="order-details">
-                {{ order.branch.name }} · {{ order.get_order_type_display }}
-            </div>
-
-            {% if order.order_type == "DELIVERY" %}
-            <div class="order-details" style="padding:8px;background:#f0fdfa;border-radius:7px;color:#115e59;">
-                <strong>Delivery address:</strong> {{ order.delivery_address }}
-                {% if order.delivery_notes %}<br><strong>Instructions:</strong> {{ order.delivery_notes }}{% endif %}
-                {% if order.customer_phone %}<br><strong>Phone:</strong> {{ order.customer_phone }}{% endif %}
-            </div>
-            {% endif %}
-
-            <ul class="kitchen-items">
-                {% for item in order.items.all %}
-                <li>
-                    <div class="kitchen-item-name">
-                        <span class="kitchen-item-quantity">{{ item.quantity }} ×</span>
-                        {{ item.product_name }}
-                        {% if item.package_size %}<span class="package-badge">{{ item.get_package_size_display }}</span>{% endif %}
-                    </div>
-
-                    {% for modifier in item.selected_modifiers.all %}
-                    <div class="kitchen-modifiers">
-                        {{ modifier.modifier_name }}: {{ modifier.option_name }}
-                    </div>
-                    {% endfor %}
-
-                    {% if item.special_instructions %}
-                    <div class="kitchen-instructions">
-                        Note: {{ item.special_instructions }}
-                    </div>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-
-            <form
-                method="post"
-                action="{% url 'orders:kitchen_update_status' organization.pk order.pk %}{% if request.GET.branch %}?branch={{ request.GET.branch }}{% endif %}"
-            >
-                {% csrf_token %}
-                <input type="hidden" name="status" value="PREPARING">
-                <button class="kitchen-action" type="submit">Start preparing</button>
-            </form>
-        </article>
-        {% empty %}
-        <div class="kitchen-empty">No accepted orders.</div>
-        {% endfor %}
-    </section>
-
-    <!-- PREPARING ORDERS -->
-    <section class="kitchen-column">
-        <div class="kitchen-column-header">
-            <h2>Preparing</h2>
-            <span class="column-count">{{ preparing_orders.count }}</span>
-        </div>
-
-        {% for order in preparing_orders %}
-        <article class="kitchen-order">
-            <div class="order-top">
-                <span class="order-number">#{{ order.pk }}</span>
-                <span class="order-time">{{ order.created_at|date:"H:i" }}</span>
-            </div>
-
-            <div class="order-details">
-                {{ order.branch.name }} · {{ order.get_order_type_display }}
-            </div>
-
-            {% if order.order_type == "DELIVERY" %}
-            <div class="order-details" style="padding:8px;background:#f0fdfa;border-radius:7px;color:#115e59;">
-                <strong>Delivery address:</strong> {{ order.delivery_address }}
-                {% if order.delivery_notes %}<br><strong>Instructions:</strong> {{ order.delivery_notes }}{% endif %}
-                {% if order.customer_phone %}<br><strong>Phone:</strong> {{ order.customer_phone }}{% endif %}
-            </div>
-            {% endif %}
-
-            <ul class="kitchen-items">
-                {% for item in order.items.all %}
-                <li>
-                    <div class="kitchen-item-name">
-                        <span class="kitchen-item-quantity">{{ item.quantity }} ×</span>
-                        {{ item.product_name }}
-                        {% if item.package_size %}<span class="package-badge">{{ item.get_package_size_display }}</span>{% endif %}
-                    </div>
-
-                    {% for modifier in item.selected_modifiers.all %}
-                    <div class="kitchen-modifiers">
-                        {{ modifier.modifier_name }}: {{ modifier.option_name }}
-                    </div>
-                    {% endfor %}
-
-                    {% if item.special_instructions %}
-                    <div class="kitchen-instructions">
-                        Note: {{ item.special_instructions }}
-                    </div>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-
-            <form
-                method="post"
-                action="{% url 'orders:kitchen_update_status' organization.pk order.pk %}{% if request.GET.branch %}?branch={{ request.GET.branch }}{% endif %}"
-            >
-                {% csrf_token %}
-                <input type="hidden" name="status" value="READY">
-                <button class="kitchen-action ready" type="submit">Mark as ready</button>
-            </form>
-        </article>
-        {% empty %}
-        <div class="kitchen-empty">No orders being prepared.</div>
-        {% endfor %}
-    </section>
-
-    <!-- READY ORDERS -->
-    <section class="kitchen-column">
-        <div class="kitchen-column-header">
-            <h2>Ready for handover</h2>
-            <span class="column-count">{{ ready_orders.count }}</span>
-        </div>
-
-        {% for order in ready_orders %}
-        <article class="kitchen-order">
-            <div class="order-top">
-                <span class="order-number">#{{ order.pk }}</span>
-                <span class="order-time">{{ order.created_at|date:"H:i" }}</span>
-            </div>
-
-            <div class="order-details">
-                {{ order.branch.name }} · {{ order.get_order_type_display }}
-            </div>
-
-            {% if order.order_type == "DELIVERY" %}
-            <div class="order-details" style="padding:8px;background:#f0fdfa;border-radius:7px;color:#115e59;">
-                <strong>Delivery address:</strong> {{ order.delivery_address }}
-                {% if order.delivery_notes %}<br><strong>Instructions:</strong> {{ order.delivery_notes }}{% endif %}
-                {% if order.customer_phone %}<br><strong>Phone:</strong> {{ order.customer_phone }}{% endif %}
-            </div>
-            {% endif %}
-
-            {% if order.customer_name %}
-            <div class="order-details">
-                Customer: {{ order.customer_name }}
-            </div>
-            {% endif %}
-
-            <ul class="kitchen-items">
-                {% for item in order.items.all %}
-                <li>
-                    <div class="kitchen-item-name">
-                        <span class="kitchen-item-quantity">{{ item.quantity }} ×</span>
-                        {{ item.product_name }}
-                        {% if item.package_size %}<span class="package-badge">{{ item.get_package_size_display }}</span>{% endif %}
-                    </div>
-
-                    {% for modifier in item.selected_modifiers.all %}
-                    <div class="kitchen-modifiers">
-                        {{ modifier.modifier_name }}: {{ modifier.option_name }}
-                    </div>
-                    {% endfor %}
-
-                    {% if item.special_instructions %}
-                    <div class="kitchen-instructions">
-                        Note: {{ item.special_instructions }}
-                    </div>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-
-            {% if order.order_type == "DELIVERY" %}
-                <span class="kitchen-status">Ready for dispatch · Delivery fee collected by courier on arrival</span>
-            {% elif order.order_type == "DINE_IN" %}
-                <span class="kitchen-status">Ready to be served</span>
-            {% else %}
-                <span class="kitchen-status">Waiting for customer collection</span>
-            {% endif %}
-
-            {% if can_complete_orders %}
-            <form
-                method="post"
-                action="{% url 'orders:kitchen_update_status' organization.pk order.pk %}{% if request.GET.branch %}?branch={{ request.GET.branch }}{% endif %}"
-                onsubmit="return confirm('Mark order #{{ order.pk }} as completed?');"
-            >
-                {% csrf_token %}
-                <input type="hidden" name="status" value="COMPLETED">
-
-                <button class="kitchen-action ready" type="submit">
-                    {% if order.order_type == "DELIVERY" %}
-                        Mark as delivered
-                    {% elif order.order_type == "DINE_IN" %}
-                        Mark as served
-                    {% else %}
-                        Mark as collected
-                    {% endif %}
-                </button>
-            </form>
-            {% endif %}
-        </article>
-        {% empty %}
-        <div class="kitchen-empty">No ready orders.</div>
-        {% endfor %}
-    </section>
-
 </div>
 
 <script>
-    // Refresh the board periodically while it is open.
-    setTimeout(function () {
-        window.location.reload();
-    }, 30000);
+(function () {
+    const container = document.getElementById("kitchen-live-content");
+    const indicator = document.getElementById("kitchen-live-status");
+
+    if (!container || !indicator) return;
+
+    let refreshing = false;
+    let submitting = false;
+
+    container.addEventListener("submit", function () {
+        submitting = true;
+    });
+
+    async function refreshKitchenBoard() {
+        if (
+            refreshing ||
+            submitting ||
+            document.visibilityState !== "visible"
+        ) {
+            return;
+        }
+
+        refreshing = true;
+
+        try {
+            const response = await fetch(window.location.href, {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Cache-Control": "no-cache"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Kitchen update request failed.");
+            }
+
+            const contentType = response.headers.get("content-type") || "";
+
+            if (!contentType.includes("text/html")) {
+                throw new Error("Unexpected kitchen update response.");
+            }
+
+            const html = await response.text();
+
+            if (!html.includes('class="kitchen-board"')) {
+                throw new Error("Kitchen board content was not returned.");
+            }
+
+            const oldBoard = container.querySelector(".kitchen-board");
+            const boardScroll = oldBoard ? oldBoard.scrollLeft : 0;
+            const pageScroll = window.scrollY;
+
+            container.innerHTML = html;
+
+            const newBoard = container.querySelector(".kitchen-board");
+
+            if (newBoard) {
+                newBoard.scrollLeft = boardScroll;
+            }
+
+            window.scrollTo(0, pageScroll);
+
+            indicator.textContent =
+                "Live updates active | Last updated " +
+                new Date().toLocaleTimeString();
+            indicator.style.color = "#0f766e";
+
+        } catch (error) {
+            indicator.textContent =
+                "Live updates temporarily unavailable | Retrying automatically";
+            indicator.style.color = "#b45309";
+
+        } finally {
+            refreshing = false;
+        }
+    }
+
+    window.setInterval(refreshKitchenBoard, 10000);
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+            refreshKitchenBoard();
+        }
+    });
+})();
 </script>
 
 {% endblock %}
