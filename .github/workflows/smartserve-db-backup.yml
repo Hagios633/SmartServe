@@ -39,6 +39,7 @@ jobs:
             sh -ceu 'pg_dump "$DATABASE_URL" --no-owner --no-acl --format=custom --file=/backup/smartserve.dump && pg_restore --list /backup/smartserve.dump >/dev/null'
 
       - name: Encrypt backup
+        id: encrypt
         env:
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.SMARTSERVE_BACKUP_PASSPHRASE }}
         run: |
@@ -55,12 +56,12 @@ jobs:
             --passphrase-file "$RUNNER_TEMP/backup-passphrase" \
             --decrypt "$RUNNER_TEMP/$BACKUP_FILE" >/dev/null
           rm -f "$RUNNER_TEMP/smartserve.dump" "$RUNNER_TEMP/backup-passphrase"
-          echo "BACKUP_FILE=$BACKUP_FILE" >> "$GITHUB_ENV"
+          echo "backup_file=$BACKUP_FILE" >> "$GITHUB_OUTPUT"
 
       - name: Upload encrypted backup
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.BACKUP_FILE }}
-          path: ${{ runner.temp }}/${{ env.BACKUP_FILE }}
+          name: ${{ steps.encrypt.outputs.backup_file }}
+          path: ${{ runner.temp }}/${{ steps.encrypt.outputs.backup_file }}
           if-no-files-found: error
           retention-days: 30
