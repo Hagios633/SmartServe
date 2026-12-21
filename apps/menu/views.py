@@ -1,5 +1,8 @@
 
 from django.contrib import messages
+import csv
+import io
+from decimal import Decimal, InvalidOperation
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -366,6 +369,75 @@ def item_list(request, organization_id):
             "items": items,
         },
     )
+
+
+@login_required
+def item_import(request, organization_id):
+    """Import menu items from CSV without changing existing records."""
+    organization = _get_menu_access(request.user, organization_id)
+    if request.method != "POST":
+        return render(request, "menu/item_import.html", {"organization": organization})
+    uploaded = request.FILES.get("csv_file")
+    if not uploaded:
+        messages.error(request, "Choose a CSV file to import.")
+        return redirect("menu:item_import", organization_id=organization.pk)
+    if uploaded.size > 2 * 1024 * 1024:
+        messages.error(request, "CSV file cannot exceed 2 MB.")
+        return redirect("menu:item_import", organization_id=organization.pk)
+    try:
+        reader = csv.DictReader(io.StringIO(uploaded.read().decode("utf-8-sig")))
+        required = {"category", "name", "single_price"}
+        headers = {str(h or "").strip().lower() for h in (reader.fieldnames or [])}
+        if not required.issubset(headers):
+            raise ValueError("CSV must include category, name and single_price columns.")
+        categories = {c.name.strip().casefold(): c for c in MenuCategory.objects.filter(organization=organization, is_active=True)}
+        rows = list(reader)
+        if not rows or len(rows) > 500:
+            raise ValueError("CSV must contain between 1 and 500 menu rows.")
+        normalized, errors, seen = [], [], set()
+        existing = {n.strip().casefold() for n in MenuItem.objects.filter(organization=organization, is_active=True).values_list("name", flat=True)}
+        for line, raw in enumerate(rows, start=2):
+            row = {str(k or "").strip().lower(): (v or "").strip() for k, v in raw.items() if k is not None}
+            name, category_name = row.get("name", ""), row.get("category", "")
+            category = categories.get(category_name.casefold())
+            if not category:
+                errors.append(f"Row {line}: unknown or inactive category '{category_name}'.")
+                continue
+            if not name:
+                errors.append(f"Row {line}: item name is required.")
+                continue
+            if name.casefold() in seen or name.casefold() in existing:
+                errors.append(f"Row {line}: '{name}' already exists in this restaurant or CSV.")
+                continue
+            try:
+                single = Decimal(row.get("single_price", ""))
+                medium = Decimal(row["medium_price"]) if row.get("medium_price") else single
+                family = Decimal(row["family_price"]) if row.get("family_price") else single
+                prep, order = int(row.get("preparation_time_minutes") or 0), int(row.get("sort_order") or 0)
+                if min(single, medium, family) < 0 or prep < 0 or order < 0:
+                    raise ValueError
+            except (InvalidOperation, ValueError, TypeError):
+                errors.append(f"Row {line}: enter valid non-negative prices and whole-number preparation/sort values.")
+                continue
+            seen.add(name.casefold())
+            normalized.append((category, name, row, single, medium, family, prep, order))
+        if errors:
+            raise ValueError("No items were imported. " + " ".join(errors[:20]))
+        with transaction.atomic():
+            for category, name, row, single, medium, family, prep, order in normalized:
+                drink = category.name.strip().casefold() == "drinks & beverages"
+                services.create_menu_item(
+                    user=request.user, organization_id=organization.pk, category_id=category.pk,
+                    name=name, single_price=single, medium_price=None if drink else medium,
+                    family_price=None if drink else family, description=row.get("description", ""),
+                    sku=row.get("sku", ""), image_url=row.get("image_url", ""),
+                    preparation_time_minutes=prep, sort_order=order,
+                )
+    except (UnicodeDecodeError, csv.Error, ValueError, ValidationError) as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, f"Imported {len(normalized)} menu items successfully.")
+    return redirect("menu:item_list", organization_id=organization.pk)
 
 
 @login_required

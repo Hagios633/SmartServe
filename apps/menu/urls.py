@@ -53,6 +53,11 @@ urlpatterns = [
         name="item_list",
     ),
     path(
+        "organizations/<str:organization_id>/menu/items/import/",
+        views.item_import,
+        name="item_import",
+    ),
+    path(
         "organizations/<str:organization_id>/menu/items/create/",
         views.item_create,
         name="item_create",

@@ -140,9 +140,10 @@
         <p>Manage products, descriptions, prices and availability in your central menu.</p>
     </div>
 
-    <a class="btn" href="{% url 'menu:item_create' organization.pk %}">
-        + Add Menu Item
-    </a>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'menu:item_import' organization.pk %}">Import CSV</a>
+        <a class="btn" href="{% url 'menu:item_create' organization.pk %}">+ Add Menu Item</a>
+    </div>
 </div>
 
 <div class="card">
