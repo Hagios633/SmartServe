@@ -1,0 +1,66 @@
+name: SmartServe encrypted database backup
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smartserve-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Create encrypted PostgreSQL backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check required secrets
+        env:
+          DATABASE_URL: ${{ secrets.SMARTSERVE_DATABASE_URL }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.SMARTSERVE_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL" || { echo "::error::Add repository secret SMARTSERVE_DATABASE_URL."; exit 1; }
+          test -n "$BACKUP_ENCRYPTION_PASSPHRASE" || { echo "::error::Add repository secret SMARTSERVE_BACKUP_PASSPHRASE."; exit 1; }
+
+      - name: Dump production database
+        env:
+          DATABASE_URL: ${{ secrets.SMARTSERVE_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -e DATABASE_URL \
+            -v "$RUNNER_TEMP:/backup" \
+            postgres:18-bookworm \
+            sh -ceu 'pg_dump "$DATABASE_URL" --no-owner --no-acl --format=custom --file=/backup/smartserve.dump && pg_restore --list /backup/smartserve.dump >/dev/null'
+
+      - name: Encrypt backup
+        env:
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.SMARTSERVE_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$BACKUP_ENCRYPTION_PASSPHRASE" > "$RUNNER_TEMP/backup-passphrase"
+          BACKUP_FILE="smartserve-db-$(date -u +%Y%m%dT%H%M%SZ).dump.gpg"
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-file "$RUNNER_TEMP/backup-passphrase" \
+            --symmetric --cipher-algo AES256 \
+            --output "$RUNNER_TEMP/$BACKUP_FILE" \
+            "$RUNNER_TEMP/smartserve.dump"
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-file "$RUNNER_TEMP/backup-passphrase" \
+            --decrypt "$RUNNER_TEMP/$BACKUP_FILE" >/dev/null
+          rm -f "$RUNNER_TEMP/smartserve.dump" "$RUNNER_TEMP/backup-passphrase"
+          echo "BACKUP_FILE=$BACKUP_FILE" >> "$GITHUB_ENV"
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ runner.temp }}/${{ env.BACKUP_FILE }}
+          if-no-files-found: error
+          retention-days: 30
