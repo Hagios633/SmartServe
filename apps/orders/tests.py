@@ -826,3 +826,21 @@ class OrderServiceTests(TestCase):
             order.payment_status,
             Order.PaymentStatus.PAID,
         )
+
+    def test_unpriced_menu_item_is_rejected_before_order_creation(self):
+        self.menu_item.price = Decimal("0.00")
+        self.menu_item.single_price = Decimal("0.00")
+        self.menu_item.medium_price = Decimal("0.00")
+        self.menu_item.family_price = Decimal("0.00")
+        self.menu_item.save()
+
+        with self.assertRaisesRegex(
+            OrderServiceError,
+            "has not been assigned a selling price",
+        ):
+            self.create_test_order(
+                idempotency_key="unpriced-menu-item-order",
+            )
+
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertEqual(OrderItem.objects.count(), 0)
