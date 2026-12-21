@@ -21,4 +21,4 @@
       - key: IMAGEKIT_PRIVATE_KEY
         sync: false
       - key: SMARTSERVE_PUBLIC_BASE_URL
-        value: "https://smartserve-backend.onrender.com"
+        value: "https://smartserve-backend-7jmt.onrender.com"
