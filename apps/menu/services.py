@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models.functions import Lower, Trim
 
 from apps.restaurants.models import Branch, Membership, Organization
 
@@ -74,7 +75,10 @@ def _ensure_unique_active_item_name(organization, name, exclude_id=None):
     duplicates = MenuItem.objects.filter(
         organization=organization,
         is_active=True,
-        name__iexact=name.strip(),
+    ).alias(
+        normalized_name=Lower(Trim("name")),
+    ).filter(
+        normalized_name=name.strip().lower(),
     )
     if exclude_id is not None:
         duplicates = duplicates.exclude(pk=exclude_id)
