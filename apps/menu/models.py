@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Lower, Trim
 
 from apps.restaurants.models import Branch, Organization
 
@@ -124,6 +125,12 @@ class MenuItem(models.Model):
                 fields=["organization", "sku"],
                 condition=~Q(sku=""),
                 name="unique_menu_item_sku_per_org",
+            ),
+            models.UniqueConstraint(
+                "organization",
+                Lower(Trim("name")),
+                condition=Q(is_active=True),
+                name="unique_active_menu_item_name_per_org",
             ),
             models.CheckConstraint(
                 condition=Q(price__gte=0),
