@@ -579,6 +579,11 @@ def _prepare_order_item(organization, branch, item_data):
 
         unit_price = _money(package_options[0].price_adjustment)
 
+    if unit_price <= ZERO:
+        raise OrderServiceError(
+            f"{menu_item.name} has not been assigned a selling price."
+        )
+
     modifier_total = sum(
         (
             _money(option.price_adjustment)
