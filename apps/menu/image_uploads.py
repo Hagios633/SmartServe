@@ -10,7 +10,7 @@ ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def save_menu_image(request, uploaded_image):
-    """Upload menu photographs to ImageKit, with local fallback."""
+    """Upload menu photographs to permanent ImageKit storage in production."""
     if not uploaded_image:
         return ""
 
@@ -35,6 +35,12 @@ def save_menu_image(request, uploaded_image):
             raise RuntimeError("ImageKit did not return an image URL.")
 
         return response.url
+
+    if not settings.DEBUG:
+        raise RuntimeError(
+            "Permanent image storage is not configured. "
+            "Set IMAGEKIT_PRIVATE_KEY before uploading menu photographs."
+        )
 
     local_filename = f"menu_items/{filename}"
     saved_name = default_storage.save(local_filename, uploaded_image)
