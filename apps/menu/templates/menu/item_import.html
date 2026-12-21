@@ -1,0 +1,21 @@
+{% extends "menu/base.html" %}
+{% block title %}Import Menu Items{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Import Menu Items</h1><p>Add menu items to this restaurant from a CSV file.</p></div>
+  <a class="btn btn-secondary" href="{% url 'menu:item_list' organization.pk %}">Back to Menu Items</a>
+</div>
+<div class="card" style="max-width:760px">
+  <h2>CSV upload</h2>
+  <p>Required columns: <strong>category, name, single_price</strong>.</p>
+  <p>Optional: medium_price, family_price, description, sku, image_url, preparation_time_minutes, sort_order.</p>
+  <p>Category names must already exist. Existing items are never overwritten. Imports are all-or-nothing, maximum 500 rows and 2 MB.</p>
+  <p><a href="data:text/csv;charset=utf-8,category%2Cname%2Csingle_price%2Cmedium_price%2Cfamily_price%2Cdescription%2Csku%2Cimage_url%2Cpreparation_time_minutes%2Csort_order%0AMain%20Meals%2CJollof%20Rice%2C50.00%2C80.00%2C120.00%2CSample%2CJOL-001%2C%2C20%2C1" download="smartserve-menu-template.csv">Download CSV template</a></p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="csv_file">CSV file</label>
+    <input id="csv_file" type="file" name="csv_file" accept=".csv,text/csv" required>
+    <button class="btn" type="submit">Import Menu Items</button>
+  </form>
+</div>
+{% endblock %}
