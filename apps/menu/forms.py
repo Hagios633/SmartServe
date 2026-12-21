@@ -1,5 +1,6 @@
 
 from django import forms
+from django.db.models.functions import Lower, Trim
 
 from .models import (
     MenuCategory,
@@ -202,7 +203,10 @@ class MenuItemForm(forms.ModelForm):
             duplicates = MenuItem.objects.filter(
                 organization=self.organization,
                 is_active=True,
-                name__iexact=name,
+            ).alias(
+                normalized_name=Lower(Trim("name")),
+            ).filter(
+                normalized_name=name.lower(),
             )
             if self.instance and self.instance.pk:
                 duplicates = duplicates.exclude(pk=self.instance.pk)
