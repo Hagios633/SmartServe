@@ -70,6 +70,24 @@ def _is_drink_category(category):
     )
 
 
+def _ensure_unique_active_item_name(organization, name, exclude_id=None):
+    duplicates = MenuItem.objects.filter(
+        organization=organization,
+        is_active=True,
+        name__iexact=name.strip(),
+    )
+    if exclude_id is not None:
+        duplicates = duplicates.exclude(pk=exclude_id)
+
+    if duplicates.exists():
+        raise ValidationError({
+            "name": (
+                "An active menu item with this name already exists "
+                "in this organization. Use the existing item or rename it."
+            )
+        })
+
+
 def _require_organization_manager(user, organization):
     allowed = Membership.objects.filter(
         user=user,
@@ -309,6 +327,8 @@ def create_menu_item(
     if len(name) > 150:
         raise ValidationError({"name": "Menu item name is too long."})
 
+    _ensure_unique_active_item_name(organization, name)
+
     selling_price = _money(
         single_price if single_price is not None else price,
         field_name="single_price",
@@ -366,7 +386,10 @@ def create_menu_item(
         )
     except IntegrityError:
         raise ValidationError({
-            "sku": "This SKU is already in use in this organization."
+            "name": (
+                "The menu item could not be created because its active name "
+                "or SKU is already in use in this organization."
+            )
         })
 
 
@@ -493,11 +516,21 @@ def update_menu_item(
     if is_active is not None:
         item.is_active = bool(is_active)
 
+    if item.is_active:
+        _ensure_unique_active_item_name(
+            organization,
+            item.name,
+            exclude_id=item.pk,
+        )
+
     try:
         item.save()
     except IntegrityError:
         raise ValidationError({
-            "sku": "This SKU is already in use in this organization."
+            "name": (
+                "The menu item could not be saved because its active name "
+                "or SKU is already in use in this organization."
+            )
         })
 
     return item
