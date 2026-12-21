@@ -51,37 +51,30 @@ class Command(BaseCommand):
                 category.save(update_fields=["sort_order"])
 
             for index, name in enumerate(STANDARD_DRINKS, start=1):
-                item, created = MenuItem.objects.get_or_create(
+                # Never reactivate or duplicate an existing product. Names
+                # are unique across all categories within one organization.
+                existing = MenuItem.objects.filter(
                     organization=organization,
-                    name=name,
-                    defaults={
-                        "category": category,
-                        "description": "",
-                        "price": Decimal("0.00"),
-                        "single_price": Decimal("0.00"),
-                        "medium_price": Decimal("0.00"),
-                        "family_price": Decimal("0.00"),
-                        "is_active": True,
-                        "sort_order": index,
-                    },
-                )
+                    name__iexact=name,
+                ).first()
 
-                if created:
-                    created_count += 1
-                else:
+                if existing:
                     existing_count += 1
-                    changed = False
+                    continue
 
-                    if item.category_id != category.pk:
-                        item.category = category
-                        changed = True
-
-                    if not item.is_active:
-                        item.is_active = True
-                        changed = True
-
-                    if changed:
-                        item.save(update_fields=["category", "is_active"])
+                MenuItem.objects.create(
+                    organization=organization,
+                    category=category,
+                    name=name,
+                    description="",
+                    price=Decimal("0.00"),
+                    single_price=Decimal("0.00"),
+                    medium_price=Decimal("0.00"),
+                    family_price=Decimal("0.00"),
+                    is_active=True,
+                    sort_order=index,
+                )
+                created_count += 1
 
         self.stdout.write(
             self.style.SUCCESS(
