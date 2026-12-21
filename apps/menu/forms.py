@@ -144,6 +144,7 @@ class MenuItemForm(forms.ModelForm):
 
     def __init__(self, *args, organization=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.organization = organization
 
         if organization is None:
             self.fields["category"].queryset = MenuCategory.objects.none()
@@ -195,6 +196,22 @@ class MenuItemForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Menu item name is required."
             )
+
+        is_active = self.cleaned_data.get("is_active", True)
+        if self.organization is not None and is_active:
+            duplicates = MenuItem.objects.filter(
+                organization=self.organization,
+                is_active=True,
+                name__iexact=name,
+            )
+            if self.instance and self.instance.pk:
+                duplicates = duplicates.exclude(pk=self.instance.pk)
+
+            if duplicates.exists():
+                raise forms.ValidationError(
+                    "An active menu item with this name already exists "
+                    "in this organization."
+                )
 
         return name
 
